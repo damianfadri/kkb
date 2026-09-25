@@ -3,11 +3,11 @@ using Kkb.Domain;
 
 namespace Kkb.Application.Commands;
 
-public sealed class ScanReceiptCommandHandler(IGeminiClient gemini)
+public sealed class ScanReceiptCommandHandler(IScanner scanner)
     : ICommandHandler<ScanReceiptCommand, ScannedReceipt>
 {
     public Task<ScannedReceipt> HandleAsync(
         ScanReceiptCommand command,
         CancellationToken cancellationToken) =>
-        gemini.ScanAsync(command.Image, command.ContentType, cancellationToken);
+        scanner.ScanAsync(command.Image, command.ContentType, cancellationToken);
 }

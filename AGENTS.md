@@ -61,7 +61,7 @@ No marketing tone.
 - `src/Kkb.Api/` — ASP.NET Core minimal-API host. `POST /api/receipts/scan` receives the
   image and returns the scan. Wires the command handler and the Gemini client via DI.
 - `src/Kkb.Application/` — CQRS. `ScanReceiptCommand` + handler behind the
-  `ICommandHandler` abstraction, the `IGeminiClient` port, DI registration.
+  `ICommandHandler` abstraction, the `IScanner` port, DI registration.
 - `src/Kkb.Domain/` — the scanned-receipt model `{ serviceCharge, discountPercent, items }`;
   every `discountPercent` is a percentage.
 - `src/Kkb.Infrastructure/` — `GeminiClient`. The only code that talks to Gemini. Sends the

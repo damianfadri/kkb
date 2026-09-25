@@ -2,7 +2,7 @@ using Kkb.Domain;
 
 namespace Kkb.Application.Abstractions;
 
-public interface IGeminiClient
+public interface IScanner
 {
     Task<ScannedReceipt> ScanAsync(
         Stream image,

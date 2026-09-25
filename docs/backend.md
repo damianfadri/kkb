@@ -13,7 +13,7 @@ business orchestration never imports HTTP or Gemini specifics.
 - `src/Kkb.Domain/` — the scan model: `ScannedReceipt` (`serviceCharge`,
   `discountPercent`, `items`). No dependencies.
 - `src/Kkb.Application/` — `ScanReceiptCommand` + handler. The handler is the CQRS
-  seam: it calls the `IGeminiClient` port and returns the `ScannedReceipt`. Registers
+  seam: it calls the `IScanner` port and returns the `ScannedReceipt`. Registers
   itself behind the `ICommandHandler` abstraction. Depends only on Domain and
   `Microsoft.Extensions.DependencyInjection.Abstractions`.
 - `src/Kkb.Infrastructure/` — `GeminiClient`, the only code that talks to Gemini. Sends the
@@ -44,7 +44,7 @@ Unhandled exceptions stay `500`. The SPA reads `detail` and shows it on the uplo
 ## CQRS
 
 One command, one handler, one port. The endpoint calls `ScanReceiptCommandHandler`
-through the `ICommandHandler` abstraction; the handler forwards to `IGeminiClient`;
+through the `ICommandHandler` abstraction; the handler forwards to `IScanner`;
 `GeminiClient` does the Gemini call and normalizes the response. Normalization ports
 Gemini's shapes into what the SPA types declare: top-level `discount` and per-line
 `discount` (percentages) become `discountPercent`, missing numbers become 0 (quantity

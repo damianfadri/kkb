@@ -12,7 +12,7 @@ public static class DependencyInjection
         IConfiguration configuration)
     {
         services.Configure<GeminiOptions>(configuration.GetSection(GeminiOptions.SectionName));
-        services.AddHttpClient<IGeminiClient, GeminiClient>();
+        services.AddHttpClient<IScanner, GeminiClient>();
         return services;
     }
 }

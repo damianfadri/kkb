@@ -6,7 +6,7 @@ using Microsoft.Extensions.Options;
 
 namespace Kkb.Infrastructure.Gemini;
 
-public sealed class GeminiClient(HttpClient http, IOptions<GeminiOptions> options) : IGeminiClient
+public sealed class GeminiClient(HttpClient http, IOptions<GeminiOptions> options) : IScanner
 {
     private const string BaseUrl = "https://generativelanguage.googleapis.com";
 
