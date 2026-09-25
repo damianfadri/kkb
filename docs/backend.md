@@ -32,6 +32,11 @@ The server enforces the upload contract before any Gemini call:
 - Body cap: 12 MB on Kestrel, 10 MB per image.
 - Content type must be JPG, PNG, WebP, or HEIC/HEIF (`image/heic-*` included).
   Anything else is `415`; an oversized image is `413`.
+- `RateLimit:PerIp:PermitLimit` scans (default 1) per `RateLimit:PerIp:WindowSeconds`
+  (default 60) per client IP; `RateLimit:Global:PermitLimit` scans (default 20) per
+  window overall. The next request is `429` with a diner-readable `detail`. Uses the
+  built-in fixed-window limiter, chained per IP and globally; the SPA shows the message
+  like any other scan failure.
 
 A healthy scan returns `200` and the `ScannedReceipt` JSON — the same shape the SPA already
 consumes, so `types.ts` and `calc.ts` did not change. Field names are camelCase, matching
@@ -60,6 +65,13 @@ The `Gemini` section of `appsettings.json`:
 
     Gemini:Model    # default gemini-3.5-flash
     Gemini:ApiKey   # required to scan
+
+`RateLimit` (defaults shown, overridable in appsettings or env):
+
+    RateLimit:PerIp:PermitLimit    # 1 scan per IP per window
+    RateLimit:PerIp:WindowSeconds  # 60
+    RateLimit:Global:PermitLimit   # 20 scans overall per window
+    RateLimit:Global:WindowSeconds # 60
 
 `Gemini:ApiKey` is empty in the repo. Set it out of band:
 `dotnet user-secrets set "Gemini:ApiKey" "<key>"` from `src/Kkb.Api`, or the

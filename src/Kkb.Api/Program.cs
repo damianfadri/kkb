@@ -3,7 +3,9 @@ using Kkb.Api;
 using Kkb.Api.Endpoints;
 using Kkb.Application;
 using Kkb.Infrastructure;
+using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.Extensions.FileProviders;
+using System.Threading.RateLimiting;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -11,12 +13,50 @@ builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<ScanExceptionHandler>();
 builder.Services.AddApplication();
 builder.Services.AddInfrastructure(builder.Configuration);
+
+var rateLimit = builder.Configuration
+    .GetSection(RateLimitSettings.SectionName)
+    .Get<RateLimitSettings>() ?? new RateLimitSettings();
+
+var globalLimiter = new FixedWindowRateLimiter(
+    FixedWindowOptions(rateLimit.Global));
+
+builder.Services.AddRateLimiter(options =>
+{
+    options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+    options.OnRejected = async (context, cancellationToken) =>
+    {
+        context.HttpContext.Response.ContentType = "application/problem+json";
+        await context.HttpContext.Response.WriteAsJsonAsync(
+            new { detail = "Too many scans. Wait a minute and try again." },
+            cancellationToken);
+    };
+    options.AddPolicy(RateLimitSettings.PolicyName, httpContext =>
+        RateLimitPartition.Get(
+            httpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+            _ => RateLimiter.CreateChained(
+                FixedWindowLimiter(rateLimit.PerIp),
+                globalLimiter)));
+});
+
+static FixedWindowRateLimiterOptions FixedWindowOptions(WindowLimit limit) => new()
+{
+    AutoReplenishment = true,
+    PermitLimit = limit.PermitLimit,
+    Window = TimeSpan.FromSeconds(limit.WindowSeconds),
+    QueueLimit = 0,
+};
+
+static FixedWindowRateLimiter FixedWindowLimiter(WindowLimit limit) =>
+    new(FixedWindowOptions(limit));
+
 builder.WebHost.ConfigureKestrel(options =>
     options.Limits.MaxRequestBodySize = 12 * 1024 * 1024);
 
 var app = builder.Build();
 
 app.UseExceptionHandler();
+app.UseRateLimiter();
 
 var webRoot = Path.Combine(builder.Environment.ContentRootPath, "wwwroot");
 var devDist = Path.GetFullPath(
@@ -27,7 +67,9 @@ var spaRoot = File.Exists(Path.Combine(webRoot, "index.html"))
         ? devDist
         : null;
 
-app.MapPost(ScanEndpoint.Route, ScanEndpoint.Handle).DisableAntiforgery();
+app.MapPost(ScanEndpoint.Route, ScanEndpoint.Handle)
+    .DisableAntiforgery()
+    .RequireRateLimiting(RateLimitSettings.PolicyName);
 
 if (spaRoot is not null)
 {
