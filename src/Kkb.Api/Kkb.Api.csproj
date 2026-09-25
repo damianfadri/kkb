@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <SpaDistPath>..\Kkb.Web\dist</SpaDistPath>
+    <StaticWebAssetsEnabled>false</StaticWebAssetsEnabled>
+    <UserSecretsId>b6102ea3-d4c8-4b66-b4d7-3154d5a83d8e</UserSecretsId>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Kkb.Application\Kkb.Application.csproj" />
+    <ProjectReference Include="..\Kkb.Infrastructure\Kkb.Infrastructure.csproj" />
+    <ProjectReference Include="..\Kkb.Web\Kkb.Web.csproj" />
+  </ItemGroup>
+
+  <Target Name="PublishSpa" AfterTargets="Publish" Condition="Exists('$(SpaDistPath)')">
+    <ItemGroup>
+      <SpaFiles Include="$(SpaDistPath)\**" />
+    </ItemGroup>
+    <Copy SourceFiles="@(SpaFiles)" DestinationFiles="$(PublishDir)wwwroot\%(RecursiveDir)%(Filename)%(Extension)" />
+  </Target>
+
+</Project>

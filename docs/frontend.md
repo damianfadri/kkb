@@ -1,7 +1,7 @@
 # Frontend
 
-`Kkb.Web` is a single React single-page app, built and served by Vite. There is no
-backend. A receipt photo goes straight from the browser to Gemini, and all arithmetic
+`Kkb.Web` is a single React single-page app, built and served by Vite. A receipt photo goes
+to the backend API, which forwards it to Gemini and returns the scan. All arithmetic
 happens here.
 
 ## Layout
@@ -9,11 +9,10 @@ happens here.
 The app lives at `src/Kkb.Web`: `package.json`, `vite.config.ts`, `index.html`, and the
 React sources under `src/`.
 
-- `src/gemini.ts` — talks to the Gemini API. Sends the image, asks for
-  `{ items: [{ name, quantity, amount, discount }], discount, serviceCharge }` where
-  `discount` is a percentage, parses the response.
+- `src/api.ts` — the only browser network code. Posts the image to
+  `POST /api/receipts/scan` and returns the `ScannedReceipt` the API parsed.
 - `src/constants.ts` — the configured business numbers: `VAT_RATE`, rounding scales,
-  drift tolerance, the `Drift` line name, and the Gemini key and model.
+  drift tolerance, the `Drift` line name.
 - `src/calc.ts` — `explode` turns a scanned line of quantity N into N rows of
   `amount / N`; `processReceipt` then computes per-line VAT, service charge rate, per-line
   share, and totals, and closes the centavo drift. See [apportionment.md](apportionment.md).
@@ -77,25 +76,25 @@ browser `zoom` property is unreliable on mobile, so the sizes are set explicitly
 covers a total figure: hovering a row total reveals that row's amount, discount, and
 service charge, and the bill total's shows the summary figures.
 
-## The Gemini key
+## The Gemini call
 
-A browser cannot keep a secret, so the key ships in the client bundle. Read it from an
-environment variable at build time:
-
-    VITE_GEMINI_API_KEY=<your key>
-    VITE_GEMINI_MODEL=gemini-3.5-flash   # optional
-
-Vite embeds these into the built JS. Anyone who can read your site can read the key, so use
-a key you can rotate and restrict.
+The browser talks only to `/api/receipts/scan`. The API keeps the Gemini key and model; the
+browser never sees them. A failed call shows the server's `detail` message on the upload
+screen. `api.ts` throws a plain `Error`; `UploadFlow` catches it and renders the message.
+See [backend.md](backend.md) for the route, the upload contract, and how to configure the
+key and model.
 
 ## Running
 
-Two commands, no API to start first:
+Start the API first, then the SPA from `src/Kkb.Web`:
 
-    npm run dev      # hot reload, http://localhost:5173
-    npm run build    # type-check (tsc -b) and emit the SPA to dist/
-    npm run preview  # serve the built SPA
+    dotnet run --project src/Kkb.Api   # http://localhost:5174
+    npm run dev                        # hot reload, http://localhost:5173
+    npm run build                      # type-check (tsc -b) and emit the SPA to dist/
+    npm run preview                    # serve the built SPA
 
-The built SPA is served as three static files; every URL path must be rewritten to
-`index.html`. Vite's dev and preview servers already do this. A deployment host needs the
-same one-line rewrite, or a `/receipt/<id>` bookmark 404s.
+Vite's dev server proxies `/api` to the API, so the SPA is same-origin in dev. A running
+API also serves the built SPA at http://localhost:5174 when `dist/` exists. The built SPA
+is served as three static files; every URL path must be rewritten to `index.html`. Vite's
+dev and preview servers and the API's SPA serving all do this, so a `/receipt/<id>`
+bookmark never 404s.

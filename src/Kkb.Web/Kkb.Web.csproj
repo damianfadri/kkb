@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <EnableDefaultItems>false</EnableDefaultItems>
+    <DisableFastUpToDateCheck>true</DisableFastUpToDateCheck>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="Run.cs" />
+    <None Include="index.html" />
+    <None Include="package.json" />
+    <None Include="package-lock.json" />
+    <None Include="vite.config.ts" />
+    <None Include="tsconfig*.json" />
+    <None Include="src\**" />
+  </ItemGroup>
+
+  <Target Name="RestoreSpaPackages"
+          BeforeTargets="Restore;CollectPackageReferences;BuildSpa"
+          Condition="!Exists('$(MSBuildProjectDirectory)\node_modules')">
+    <Exec Command="npm ci" WorkingDirectory="$(MSBuildProjectDirectory)" />
+  </Target>
+
+  <Target Name="BuildSpa" BeforeTargets="Build">
+    <Exec Command="npm run build" WorkingDirectory="$(MSBuildProjectDirectory)" />
+  </Target>
+
+</Project>

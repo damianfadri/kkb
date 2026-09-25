@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { scanReceipt } from '../gemini'
+import { scanReceipt } from '../api'
 import { processReceipt } from '../calc'
 import { useReceiptStore } from '../store'
 import { hashFile, loadReceipt } from '../cache'

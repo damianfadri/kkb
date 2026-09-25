@@ -1,8 +1,9 @@
 # KKB
 
-A single React single-page app. Upload a receipt photo, get back exploded line items and
-the service charge. All arithmetic — VAT, rate, per-line shares, reconciliation — lives in
-the browser.
+An ASP.NET Core API and a React single-page app. Upload a receipt photo, get back exploded
+line items and the service charge. The API forwards the image to Gemini and returns the
+scan as JSON. All arithmetic — VAT, rate, per-line shares, reconciliation — lives in the
+browser.
 
 This file is conventions only — how to write code here. How the system works and why lives
 in [docs/](docs/README.md). Read it before changing what the app computes.
@@ -10,6 +11,7 @@ in [docs/](docs/README.md). Read it before changing what the app computes.
 ## Docs
 
 [docs/frontend.md](docs/frontend.md) — the SPA, its screens, scanning, running.
+[docs/backend.md](docs/backend.md) — the API, the CQRS layout, endpoints, config.
 [docs/billing.md](docs/billing.md) — VAT-inclusive prices, service charge, rate derivation.
 [docs/apportionment.md](docs/apportionment.md) — getting VAT and service charge onto each line.
 [docs/tasks/](docs/tasks/) — open tasks, including a free line's service charge share.
@@ -19,13 +21,28 @@ and not in a code comment.
 
 ## Commands
 
-Run from `src/Kkb.Web`:
+API, from the repo root:
 
-    npm run dev       # hot reload, http://localhost:5173
+    dotnet run --project src/Kkb.Api    # http://localhost:5174
+
+Both at once:
+
+    dotnet build Kkb.slnx   # builds the API and runs npm run build for the SPA
+    dotnet restore Kkb.slnx # restores NuGet packages and, when node_modules is
+                            # missing, runs npm ci for the SPA
+
+SPA, from `src/Kkb.Web`, or the equivalent from the repo root:
+
+    dotnet run --project src/Kkb.Web  # same as npm run dev
+    npm run dev       # hot reload, http://localhost:5173, proxies /api to the API
     npm run build     # type-check (tsc -b) and emit the SPA to dist/
     npm run preview   # serve the built SPA
 
-The Gemini key is a build-time env var: `VITE_GEMINI_API_KEY`. See docs/frontend.md.
+Start the API first, then `npm run dev`. A running API also serves the built SPA at
+`http://localhost:5174`.
+
+The Gemini key lives on the API: `Gemini__ApiKey` env var in production,
+user-secrets in dev. See docs/backend.md.
 
 ## Writing Style
 
@@ -41,12 +58,21 @@ No marketing tone.
 
 ## Structure
 
-- `src/gemini.ts` — the only network code. Sends the image to Gemini, parses
-  `{ items: [{ name, quantity, amount, discount }], discount, serviceCharge }`; every
-  `discount` is a percentage. Nothing else touches the wire.
+- `src/Kkb.Api/` — ASP.NET Core minimal-API host. `POST /api/receipts/scan` receives the
+  image and returns the scan. Wires the command handler and the Gemini client via DI.
+- `src/Kkb.Application/` — CQRS. `ScanReceiptCommand` + handler behind the
+  `ICommandHandler` abstraction, the `IGeminiClient` port, DI registration.
+- `src/Kkb.Domain/` — the scanned-receipt model `{ serviceCharge, discountPercent, items }`;
+  every `discountPercent` is a percentage.
+- `src/Kkb.Infrastructure/` — `GeminiClient`. The only code that talks to Gemini. Sends the
+  image, parses the response, throws `InvalidOperationException` with a reason a diner can
+  read.
+- `src/Kkb.Web/` — the React SPA. A `Kkb.Web.csproj` wrapper puts it in the solution and
+  runs `npm run build` on `dotnet build`; Vite is the real build. `src/api.ts` is the only
+  browser network code; it posts the image to the API.
 - `src/constants.ts` — the configurable business numbers: `VAT_RATE`, rounding scales,
-  drift tolerance, the `Drift` line name, Gemini key and model. Change a rate here; nothing
-  else should have to move.
+  drift tolerance, the `Drift` line name. Change a rate here; nothing else should have to
+  move.
 - `src/calc.ts` — the arithmetic. `explode` turns a quantity into one row per unit;
   `processReceipt` derives VAT, rate, per-line shares, totals, and closes drift.
   `applyItemEdit` recomputes a receipt after a line cell is edited.
@@ -72,13 +98,14 @@ the drift tolerance inline.
 
 ## Types
 
-One file, `src/types.ts`: `ScannedReceipt` (raw from Gemini), `ComputedReceipt` (what the
+One file, `src/types.ts`: `ScannedReceipt` (raw from the API), `ComputedReceipt` (what the
 UI renders). Components take `ComputedReceipt`, never the raw scan.
 
 ## Error Handling
 
 Let errors propagate. A rejected scan surfaces as a message on the upload screen.
-`gemini.ts` throws plain `Error`s with a reason a diner can read.
+`api.ts` throws plain `Error`s with a reason a diner can read. On the API, scan failures
+become a `502` problem response whose `detail` the SPA shows.
 
 ## Code Style
 

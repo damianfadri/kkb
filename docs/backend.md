@@ -1,0 +1,86 @@
+# Backend
+
+`Kkb.Api` is an ASP.NET Core minimal-API host. It does exactly one thing: accept a receipt
+image and return the scan as JSON. All arithmetic stays in the browser. There is no
+database and no other endpoint.
+
+The scan call is a CQRS command. `POST /api/receipts/scan` is the command's only
+transport. Application, Infrastructure, and Domain are separate class libraries so the
+business orchestration never imports HTTP or Gemini specifics.
+
+## Layout
+
+- `src/Kkb.Domain/` — the scan model: `ScannedReceipt` (`serviceCharge`,
+  `discountPercent`, `items`). No dependencies.
+- `src/Kkb.Application/` — `ScanReceiptCommand` + handler. The handler is the CQRS
+  seam: it calls the `IGeminiClient` port and returns the `ScannedReceipt`. Registers
+  itself behind the `ICommandHandler` abstraction. Depends only on Domain and
+  `Microsoft.Extensions.DependencyInjection.Abstractions`.
+- `src/Kkb.Infrastructure/` — `GeminiClient`, the only code that talks to Gemini. Sends the
+  image, parses the response, and throws `InvalidOperationException` with a reason a diner
+  can read. Reads `Gemini` config; registers itself as a typed `HttpClient`.
+- `src/Kkb.Api/` — the host. `Program.cs` wires the layers, maps the endpoint, enforces the
+  upload contract, and serves the built SPA. `ScanExceptionHandler` turns an
+  `InvalidOperationException` from a scan into a `502` problem response.
+
+## Endpoint
+
+`POST /api/receipts/scan`, multipart/form-data with one part named `file`.
+
+The server enforces the upload contract before any Gemini call:
+
+- Body cap: 12 MB on Kestrel, 10 MB per image.
+- Content type must be JPG, PNG, WebP, or HEIC/HEIF (`image/heic-*` included).
+  Anything else is `415`; an oversized image is `413`.
+
+A healthy scan returns `200` and the `ScannedReceipt` JSON — the same shape the SPA already
+consumes, so `types.ts` and `calc.ts` did not change. Field names are camelCase, matching
+the TypeScript types.
+
+Scan failures are `502` problem responses. The `detail` is written for a diner: missing
+key, Gemini's HTTP status, non-JSON text, empty items, or "Gemini returned nothing".
+Unhandled exceptions stay `500`. The SPA reads `detail` and shows it on the upload screen.
+
+## CQRS
+
+One command, one handler, one port. The endpoint calls `ScanReceiptCommandHandler`
+through the `ICommandHandler` abstraction; the handler forwards to `IGeminiClient`;
+`GeminiClient` does the Gemini call and normalizes the response. Normalization ports
+Gemini's shapes into what the SPA types declare: top-level `discount` and per-line
+`discount` (percentages) become `discountPercent`, missing numbers become 0 (quantity
+defaults to 1), and names are trimmed.
+
+This split exists so the Gemini adapter can change (model, provider) without touching the
+command or the HTTP layer. Today there is nothing else; the ceremony is the point. No
+MediatR: one command and one handler need no broker.
+
+## Config
+
+The `Gemini` section of `appsettings.json`:
+
+    Gemini:Model    # default gemini-3.5-flash
+    Gemini:ApiKey   # required to scan
+
+`Gemini:ApiKey` is empty in the repo. Set it out of band:
+`dotnet user-secrets set "Gemini:ApiKey" "<key>"` from `src/Kkb.Api`, or the
+`Gemini__ApiKey` environment variable (double underscore is the flat-key config mapping).
+The key never appears in a client bundle.
+
+## Serving the SPA
+
+In dev, Vite proxies `/api` to port 5174, so the SPA talks same-origin. No CORS anywhere.
+
+When `npm run build` has produced `src/Kkb.Web/dist`, a running API also serves the SPA.
+`Program.cs` looks for `index.html` under the content root's `wwwroot`, else at the sibling
+`Kkb.Web/dist`, and maps every non-`/api` path to it. Bookmarks like `/receipt/<id>`
+resolve client-side. `dotnet publish` copies `dist` into the publish output's `wwwroot`.
+
+## Running
+
+    dotnet run --project src/Kkb.Api
+
+Listens on http://localhost:5174 (from `Urls` in appsettings and launchSettings).
+
+`Kkb.slnx` holds all five projects including the SPA. `dotnet build Kkb.slnx` builds the
+API and runs `npm run build` for the SPA, so `dist` is always fresh for the API to serve.
+`Kkb.Api` references `Kkb.Web`, so publishing the API builds the SPA first.

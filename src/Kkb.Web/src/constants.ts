@@ -12,9 +12,3 @@ export const DEFAULT_RECEIPT_TITLE = 'Untitled Receipt'
 export const TITLE_MAX_LENGTH = 200
 
 export const COLOR_SEED = 4.23
-
-export const GEMINI_API_KEY = import.meta.env.VITE_GEMINI_API_KEY as
-  | string
-  | undefined
-export const GEMINI_MODEL =
-  (import.meta.env.VITE_GEMINI_MODEL as string | undefined) ?? 'gemini-3.5-flash'
