@@ -1,0 +1,156 @@
+.card-anchor {
+  position: relative;
+  width: 100%;
+  max-width: 967.5px;
+}
+
+.table-scroll {
+  overflow-x: auto;
+}
+
+.items {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.items th {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+  text-align: left;
+  padding: 15.75px 22.5px;
+  border-bottom: 1.125px solid var(--border);
+  background: #fbfaf7;
+}
+
+.items td {
+  padding: 14.625px 22.5px;
+  border-bottom: 1.125px solid var(--border);
+  font-size: 0.95rem;
+}
+
+.items tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.items th.col-num {
+  text-align: right;
+}
+
+.col-item {
+  min-width: 225px;
+}
+
+.item-name {
+  font-weight: 550;
+  hyphens: auto;
+  overflow-wrap: anywhere;
+}
+
+.col-num {
+  text-align: right;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum";
+}
+
+.strong {
+  font-weight: 700;
+}
+
+.items tfoot td {
+  border-top: 1.125px solid var(--border);
+  border-bottom: none;
+  padding: 13.5px 22.5px;
+  font-size: 0.95rem;
+}
+
+.items tfoot td.col-amount,
+.items tfoot td.col-discount,
+.items tfoot td.col-service {
+  padding-right: 40.5px;
+}
+
+.summary {
+  color: var(--muted);
+}
+
+.summary.grand td {
+  border-top: 2.25px solid var(--border-strong);
+  color: var(--text);
+  font-size: 1.05rem;
+  padding-top: 22.5px;
+  padding-bottom: 22.5px;
+}
+
+.col-owner {
+  width: 72px;
+  min-width: 72px;
+  text-align: center;
+}
+
+.cell-editable {
+  display: inline-flex;
+  align-items: center;
+  gap: 4.5px;
+  cursor: pointer;
+}
+
+.cell-edit-icon {
+  color: var(--muted);
+  opacity: 0;
+  transition: opacity 120ms ease;
+  flex-shrink: 0;
+}
+
+.cell-editable:hover .cell-edit-icon {
+  opacity: 1;
+}
+
+.cell-editable.editing .cell-edit-icon,
+.cell-editable.editing:hover .cell-edit-icon {
+  opacity: 0;
+}
+
+.col-total .cell-edit-icon {
+  display: none;
+}
+
+.cell-input {
+  all: unset;
+  display: block;
+  margin-left: auto;
+  font: inherit;
+  font-size: inherit;
+  font-weight: 550;
+  line-height: 1.25;
+  text-align: right;
+  color: var(--text);
+  border-bottom: 2.25px dotted var(--border-strong);
+  padding: 0 0 2.25px;
+  box-sizing: border-box;
+  field-sizing: content;
+}
+
+@media (max-width: 1280px) {
+  .col-item {
+    min-width: 0;
+  }
+
+  .items .col-amount,
+  .items .col-discount,
+  .items .col-service {
+    display: none;
+  }
+
+  .table-scroll {
+    overflow: visible;
+  }
+
+  .items td.col-total {
+    cursor: help;
+  }
+}

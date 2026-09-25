@@ -1,0 +1,106 @@
+.users.card {
+  padding: 18px 22.5px;
+}
+
+.users-empty {
+  margin: 0;
+  min-height: 96.75px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4.5px;
+  padding: 6.75px 0;
+  font-size: 0.95rem;
+  line-height: 1.35;
+}
+
+.users-empty-title {
+  font-weight: 300;
+  letter-spacing: 0.015em;
+}
+
+.users-empty-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 6.75px;
+  font-weight: 700;
+  color: var(--text);
+  letter-spacing: 0.02em;
+}
+
+.users-bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  row-gap: 13.5px;
+  column-gap: 24.75px;
+  padding: 6.75px 0;
+}
+
+.user-chip {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4.5px;
+  width: 72px;
+  flex-shrink: 0;
+}
+
+.user-remove {
+  position: absolute;
+  top: -5.625px;
+  right: 0;
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22.5px;
+  height: 22.5px;
+  border-radius: 50%;
+  border: 2.25px solid var(--surface);
+  background: var(--border-strong);
+  color: var(--text);
+  font-size: 0.8rem;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+  padding: 0;
+  opacity: 0;
+  transition: opacity 0.15s ease;
+}
+
+.user-remove:hover {
+  background: var(--accent);
+  color: #fff;
+}
+
+.user-chip .avatar:hover + .user-remove,
+.user-remove:hover,
+.user-chip:focus-within .user-remove {
+  opacity: 1;
+}
+
+.user-chip-name {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  line-height: 15.75px;
+  height: 15.75px;
+}
+
+.user-chip-total {
+  font-size: 0.92rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 800px) {
+  .users.card {
+    padding: 15.75px 15.75px;
+  }
+}

@@ -1,5 +1,9 @@
 .vs/
 .vscode/
+.claude/
+.tokensave/
 
+**/bin/
+**/obj/
 src/Kkb.Web/node_modules/
 src/Kkb.Web/dist/

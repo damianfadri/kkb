@@ -1,0 +1,52 @@
+.tooltip {
+  position: absolute;
+  z-index: 40;
+  left: var(--tooltip-x);
+  top: var(--tooltip-y);
+  display: flex;
+  flex-direction: column;
+  gap: 2.25px;
+  max-width: min(300px, calc(100vw - 30px));
+  padding: 9px 11.25px;
+  border-radius: 11.25px;
+  background: rgb(35 34 31 / 0.92);
+  color: var(--surface);
+  font-size: 0.78rem;
+  font-weight: 500;
+  line-height: 1.4;
+  box-shadow: var(--shadow-sm);
+  pointer-events: none;
+}
+
+.tooltip:has(.tooltip-title) {
+  max-width: min(600px, calc(100vw - 30px));
+}
+
+.tooltip-title {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.tooltip-above {
+  transform: translate(-50%, calc(-100% - 11.25px));
+}
+
+.tooltip-below {
+  transform: translate(-50%, 11.25px);
+}
+
+.tooltip-row {
+  display: flex;
+  justify-content: space-between;
+}
+
+.tooltip-label {
+  white-space: nowrap;
+  width: 15ch;
+  text-align: left;
+}
+
+.tooltip-value {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}

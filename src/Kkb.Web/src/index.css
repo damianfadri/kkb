@@ -1,0 +1,87 @@
+@import url('https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&display=swap');
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+:root {
+  --bg: #f7f4ee;
+  --surface: #ffffff;
+  --border: #eae5dc;
+  --border-strong: #ddd6c9;
+  --text: #23221f;
+  --muted: #7a766d;
+  --accent: #d97757;
+  --accent-hover: #c05c3b;
+  --accent-soft: #fbece6;
+  --danger: #b3362e;
+  --danger-soft: #fbe9e7;
+  --danger-hover: #902a23;
+  --shadow-sm: 0 1.125px 2.25px rgb(35 34 31 / 0.05);
+  --shadow-md: 0 13.5px 36px rgb(35 34 31 / 0.08);
+  --radius-lg: 20.25px;
+  --radius-md: 13.5px;
+}
+
+html {
+  color-scheme: light;
+  font-size: 112.5%;
+}
+
+body {
+  margin: 0;
+  font-family:
+    "Lato",
+    ui-sans-serif,
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    Roboto,
+    "Helvetica Neue",
+    Arial,
+    sans-serif;
+  color: var(--text);
+  background:
+    radial-gradient(
+      1500px 750px at 50% -10%,
+      rgb(217 119 87 / 0.08),
+      transparent 60%
+    ),
+    var(--bg);
+  -webkit-font-smoothing: antialiased;
+}
+
+#root {
+  min-height: 100vh;
+}
+
+main {
+  min-height: 100vh;
+}
+
+.screen {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 63px 27px 81px;
+  gap: 31.5px;
+}
+
+.eyebrow {
+  display: inline-block;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+@media (max-width: 800px) {
+  .screen {
+    padding: 36px 18px 54px;
+    gap: 24.75px;
+  }
+}

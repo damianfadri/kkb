@@ -1,0 +1,36 @@
+.hero {
+  max-width: 700px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 17.5px;
+}
+
+.hero h1 {
+  margin: 0;
+  font-size: clamp(1.9rem, 4vw, 2.6rem);
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  font-weight: 700;
+}
+
+.hero p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 1.02rem;
+  line-height: 1.6;
+  max-width: 46ch;
+}
+
+.error-banner {
+  width: 100%;
+  max-width: 700px;
+  padding: 17.5px 22.5px;
+  border: 1.25px solid rgb(179 54 46 / 0.25);
+  border-radius: var(--radius-md);
+  background: var(--danger-soft);
+  color: var(--danger);
+  font-size: 0.95rem;
+  line-height: 1.5;
+}

@@ -1,0 +1,47 @@
+.modal {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 27px;
+  background: rgb(35 34 31 / 0.5);
+  animation: modal-fade 160ms ease;
+}
+
+@keyframes modal-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+.modal-card {
+  width: 100%;
+  max-width: 427.5px;
+  padding: 33.75px 31.5px;
+  border: 1.125px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow-md);
+  text-align: center;
+}
+
+.modal-card h2 {
+  margin: 0 0 9px;
+  font-size: 1.25rem;
+  letter-spacing: -0.01em;
+}
+
+.modal-card p {
+  margin: 0 0 29.25px;
+  color: var(--muted);
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+
+.modal-actions {
+  display: flex;
+  justify-content: center;
+  gap: 11.25px;
+}

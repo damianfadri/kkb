@@ -1,0 +1,39 @@
+.owner-stack {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  height: 38.25px;
+  width: 72px;
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+}
+
+.owner-stack-avatar {
+  position: absolute;
+  top: 0;
+}
+
+.owner-stack-avatar .avatar {
+  cursor: pointer;
+}
+
+.owner-badge {
+  position: absolute;
+  top: -5.625px;
+  right: -6.75px;
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22.5px;
+  height: 22.5px;
+  padding: 0 4.5px;
+  border-radius: 1248.75px;
+  border: 2.25px solid var(--surface);
+  background: var(--accent);
+  color: #fff;
+  font-size: 0.65rem;
+  font-weight: 700;
+}

@@ -1,0 +1,61 @@
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12.375px 24.75px;
+  border-radius: 1248.75px;
+  border: 1.125px solid transparent;
+  font-size: 0.98rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  cursor: pointer;
+  transition:
+    background 140ms ease,
+    border-color 140ms ease,
+    color 140ms ease,
+    box-shadow 140ms ease;
+}
+
+.button:focus-visible {
+  outline: 3.375px solid rgb(217 119 87 / 0.35);
+  outline-offset: 2.25px;
+}
+
+.button-primary {
+  background: var(--accent);
+  color: #fff;
+  box-shadow: 0 9px 22.5px rgb(217 119 87 / 0.3);
+}
+
+.button-primary:hover {
+  background: var(--accent-hover);
+}
+
+.button-secondary {
+  background: var(--surface);
+  color: var(--text);
+  border-color: var(--border-strong);
+}
+
+.button-secondary:hover {
+  background: var(--bg);
+  border-color: var(--accent);
+  color: var(--accent-hover);
+}
+
+.button-icon {
+  width: 47.25px;
+  height: 47.25px;
+  padding: 0;
+  background: var(--accent-soft);
+  color: var(--accent-hover);
+}
+
+.button-danger {
+  background: var(--danger);
+  color: #fff;
+}
+
+.button-danger:hover {
+  background: var(--danger-hover);
+}

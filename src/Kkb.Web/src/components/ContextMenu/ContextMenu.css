@@ -1,0 +1,79 @@
+.context-menu {
+  position: absolute;
+  z-index: 20;
+  min-width: 191.25px;
+  max-height: calc(100vh - 20px);
+  overflow-y: auto;
+  padding: 9px;
+  background: var(--surface);
+  border: 1.125px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-md);
+  display: flex;
+  flex-direction: column;
+  gap: 2.25px;
+}
+
+.context-menu-option {
+  display: flex;
+  align-items: center;
+  gap: 11.25px;
+  width: 100%;
+  padding: 6.75px 9px;
+  border: none;
+  border-radius: 11.25px;
+  background: none;
+  font: inherit;
+  cursor: pointer;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.context-menu-option:hover {
+  background: var(--bg);
+}
+
+.context-menu-option.selected {
+  background: var(--accent-soft);
+}
+
+.context-menu-option.selected .context-menu-option-name {
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.context-menu-option.danger {
+  color: var(--danger);
+  font-weight: 700;
+}
+
+.context-menu-option.danger:hover {
+  background: var(--danger-soft);
+}
+
+.context-menu-option .avatar {
+  cursor: default;
+}
+
+.context-menu-separator {
+  height: 1.125px;
+  margin: 4.5px 0;
+  background: var(--border);
+}
+
+.context-menu-option-name {
+  font-size: 0.92rem;
+  font-weight: 550;
+}
+
+.context-menu-option-checkmark {
+  margin-left: auto;
+  color: var(--accent);
+  font-weight: 700;
+}
+
+@media (max-width: 800px) {
+  .context-menu {
+    width: min(315px, calc(100vw - 27px));
+  }
+}

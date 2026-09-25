@@ -1,0 +1,69 @@
+.avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--avatar-size);
+  height: var(--avatar-size);
+  padding: 0;
+  border: none;
+  background: none;
+  cursor: pointer;
+  border-radius: 50%;
+}
+
+.avatar-ring {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  padding: 2.25px;
+  background: var(--surface);
+}
+
+.avatar-circle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: var(--avatar-color);
+  color: #fff;
+  font-size: calc(var(--avatar-size) / 2.6);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.avatar-empty {
+  cursor: default;
+}
+
+.avatar-empty .avatar-ring {
+  background: conic-gradient(
+    from 0deg,
+    var(--border-strong),
+    color-mix(in srgb, var(--border-strong) 55%, #fff),
+    var(--border-strong)
+  );
+}
+
+.avatar-empty .avatar-circle {
+  background: var(--bg);
+  color: var(--text);
+  font-size: calc(var(--avatar-size) / 2.2);
+}
+
+button.avatar-empty:hover .avatar-ring {
+  background: conic-gradient(
+    from 0deg,
+    var(--accent),
+    var(--accent-soft),
+    var(--accent)
+  );
+}
+
+button.avatar-empty:hover .avatar-circle {
+  color: var(--accent);
+}
