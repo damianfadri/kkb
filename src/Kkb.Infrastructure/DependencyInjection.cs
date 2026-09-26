@@ -12,7 +12,8 @@ public static class DependencyInjection
         IConfiguration configuration)
     {
         services.Configure<GeminiOptions>(configuration.GetSection(GeminiOptions.SectionName));
-        services.AddHttpClient<IScanner, GeminiClient>();
+        services.AddHttpClient<GeminiClient>();
+        services.AddTransient<IScanner, ResizingScanner>();
         return services;
     }
 }
