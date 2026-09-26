@@ -71,6 +71,12 @@
   letter-spacing: 0.02em;
 }
 
+.picker-list {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
 .context-menu-sheet .picker-add {
   padding: 9px 4.5px 13.5px;
   margin-bottom: 9px;
@@ -79,4 +85,8 @@
 .context-menu-sheet .picker-add-input {
   font-size: 1rem;
   padding: 11.25px 13.5px;
+}
+
+.context-menu-sheet .picker-list {
+  max-height: min(40vh, 40dvh);
 }
