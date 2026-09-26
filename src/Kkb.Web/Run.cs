@@ -2,9 +2,14 @@ using System;
 using System.Diagnostics;
 using System.IO;
 
-internal static class Run
+internal sealed class Run
 {
     private static int Main()
+    {
+        return new Run().Execute();
+    }
+
+    private int Execute()
     {
         var projectDir = Path.GetFullPath(
             Path.Combine(AppContext.BaseDirectory, "..", "..", ".."));

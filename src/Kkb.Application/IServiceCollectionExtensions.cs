@@ -5,9 +5,10 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace Kkb.Application;
 
-public static class DependencyInjection
+public static class IServiceCollectionExtensions
 {
-    public static IServiceCollection AddApplication(this IServiceCollection services)
+    public static IServiceCollection AddApplication(
+        this IServiceCollection services)
     {
         services.AddScoped<
             ICommandHandler<ScanReceiptCommand, ScannedReceipt>,

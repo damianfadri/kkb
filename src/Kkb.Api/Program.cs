@@ -13,6 +13,7 @@ builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<ScanExceptionHandler>();
 builder.Services.AddApplication();
 builder.Services.AddInfrastructure(builder.Configuration);
+builder.Services.AddScoped<ScanEndpoint>();
 
 var rateLimit = builder.Configuration
     .GetSection(RateLimitSettings.SectionName)
@@ -39,7 +40,7 @@ builder.Services.AddRateLimiter(options =>
                 globalLimiter)));
 });
 
-static FixedWindowRateLimiterOptions FixedWindowOptions(WindowLimit limit) => new()
+FixedWindowRateLimiterOptions FixedWindowOptions(WindowLimit limit) => new()
 {
     AutoReplenishment = true,
     PermitLimit = limit.PermitLimit,
@@ -47,7 +48,7 @@ static FixedWindowRateLimiterOptions FixedWindowOptions(WindowLimit limit) => ne
     QueueLimit = 0,
 };
 
-static FixedWindowRateLimiter FixedWindowLimiter(WindowLimit limit) =>
+FixedWindowRateLimiter FixedWindowLimiter(WindowLimit limit) =>
     new(FixedWindowOptions(limit));
 
 builder.WebHost.ConfigureKestrel(options =>
@@ -61,13 +62,23 @@ app.UseRateLimiter();
 var webRoot = Path.Combine(builder.Environment.ContentRootPath, "wwwroot");
 var devDist = Path.GetFullPath(
     Path.Combine(builder.Environment.ContentRootPath, "..", "Kkb.Web", "dist"));
-var spaRoot = File.Exists(Path.Combine(webRoot, "index.html"))
-    ? webRoot
-    : File.Exists(Path.Combine(devDist, "index.html"))
-        ? devDist
-        : null;
+string? spaRoot = null;
+if (File.Exists(Path.Combine(webRoot, "index.html")))
+{
+    spaRoot = webRoot;
+}
+else if (File.Exists(Path.Combine(devDist, "index.html")))
+{
+    spaRoot = devDist;
+}
 
-app.MapPost(ScanEndpoint.Route, ScanEndpoint.Handle)
+app.MapPost(
+    ScanEndpoint.Route,
+    (
+        IFormFile file,
+        ScanEndpoint endpoint,
+        CancellationToken cancellationToken) =>
+        endpoint.HandleAsync(file, cancellationToken))
     .DisableAntiforgery()
     .RequireRateLimiting(RateLimitSettings.PolicyName);
 

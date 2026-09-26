@@ -10,17 +10,20 @@ public sealed class ScanExceptionHandler : IExceptionHandler
         Exception exception,
         CancellationToken cancellationToken)
     {
-        var isScanFailure = exception is InvalidOperationException;
-        var status = isScanFailure
-            ? StatusCodes.Status502BadGateway
-            : StatusCodes.Status500InternalServerError;
+        var status = StatusCodes.Status500InternalServerError;
+        var title = "Unexpected server error";
+        if (exception is InvalidOperationException)
+        {
+            status = StatusCodes.Status502BadGateway;
+            title = "Gemini scan failed";
+        }
 
         context.Response.StatusCode = status;
         await context.Response.WriteAsJsonAsync(
             new ProblemDetails
             {
                 Status = status,
-                Title = isScanFailure ? "Gemini scan failed" : "Unexpected server error",
+                Title = title,
                 Detail = exception.Message,
             },
             cancellationToken);

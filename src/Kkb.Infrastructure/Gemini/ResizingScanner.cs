@@ -28,7 +28,7 @@ public sealed class ResizingScanner(GeminiClient inner) : IScanner
             cancellationToken);
     }
 
-    private static async Task<(MemoryStream Stream, string ContentType)>
+    private async Task<(MemoryStream Stream, string ContentType)>
         PrepareAsync(
             Stream image,
             string contentType,
@@ -46,7 +46,7 @@ public sealed class ResizingScanner(GeminiClient inner) : IScanner
         }
     }
 
-    private static async Task<MemoryStream> CopyAsync(
+    private async Task<MemoryStream> CopyAsync(
         Stream image,
         CancellationToken cancellationToken)
     {
@@ -64,7 +64,7 @@ public sealed class ResizingScanner(GeminiClient inner) : IScanner
         return copy;
     }
 
-    private static async Task<(MemoryStream Stream, string ContentType)>
+    private async Task<(MemoryStream Stream, string ContentType)>
         ShrinkAsync(
             MemoryStream copy,
             string contentType,

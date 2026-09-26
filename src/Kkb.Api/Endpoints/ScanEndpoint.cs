@@ -4,7 +4,8 @@ using Kkb.Domain;
 
 namespace Kkb.Api.Endpoints;
 
-public static class ScanEndpoint
+public sealed class ScanEndpoint(
+    ICommandHandler<ScanReceiptCommand, ScannedReceipt> handler)
 {
     public const string Route = "/api/receipts/scan";
 
@@ -22,9 +23,8 @@ public static class ScanEndpoint
             "image/heif-sequence",
         };
 
-    public static async Task<IResult> Handle(
+    public async Task<IResult> HandleAsync(
         IFormFile file,
-        ICommandHandler<ScanReceiptCommand, ScannedReceipt> handler,
         CancellationToken cancellationToken)
     {
         if (file.Length > MaxImageLength)

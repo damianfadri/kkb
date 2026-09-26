@@ -102,7 +102,7 @@ public sealed class GeminiClient(HttpClient http, IOptions<GeminiOptions> option
         return ParseReceipt(textRaw.GetString()!);
     }
 
-    private static ScannedReceipt ParseReceipt(string text)
+    private ScannedReceipt ParseReceipt(string text)
     {
         JsonElement json;
         try
@@ -136,20 +136,30 @@ public sealed class GeminiClient(HttpClient http, IOptions<GeminiOptions> option
         return new ScannedReceipt(serviceCharge, discountPercent, scannedItems);
     }
 
-    private static decimal ReadDecimal(
+    private decimal ReadDecimal(
         JsonElement obj,
         string property,
-        decimal fallback = 0) =>
-        obj.TryGetProperty(property, out var value) && value.ValueKind == JsonValueKind.Number
-            ? value.GetDecimal()
-            : fallback;
+        decimal fallback = 0)
+    {
+        if (obj.TryGetProperty(property, out var value)
+            && value.ValueKind == JsonValueKind.Number)
+        {
+            return value.GetDecimal();
+        }
+        return fallback;
+    }
 
-    private static string ReadString(JsonElement obj, string property) =>
-        obj.TryGetProperty(property, out var value) && value.ValueKind == JsonValueKind.String
-            ? value.GetString() ?? string.Empty
-            : string.Empty;
+    private string ReadString(JsonElement obj, string property)
+    {
+        if (obj.TryGetProperty(property, out var value)
+            && value.ValueKind == JsonValueKind.String)
+        {
+            return value.GetString() ?? string.Empty;
+        }
+        return string.Empty;
+    }
 
-    private static string StripCodeFences(string text)
+    private string StripCodeFences(string text)
     {
         var trimmed = text.Trim();
         if (!trimmed.StartsWith("```"))
@@ -157,12 +167,14 @@ public sealed class GeminiClient(HttpClient http, IOptions<GeminiOptions> option
             return trimmed;
         }
         var newline = trimmed.IndexOf('\n');
-        return newline < 0
-            ? string.Empty
-            : trimmed.Remove(0, newline + 1).TrimEnd('`').Trim();
+        if (newline < 0)
+        {
+            return string.Empty;
+        }
+        return trimmed.Remove(0, newline + 1).TrimEnd('`').Trim();
     }
 
-    private static async Task<string> ToBase64Async(
+    private async Task<string> ToBase64Async(
         Stream stream,
         CancellationToken cancellationToken)
     {

@@ -109,8 +109,9 @@ become a `502` problem response whose `detail` the SPA shows.
 
 ## Code Style
 
-- No comments. This includes JSDoc and inline notes. Name things so the code reads without
-  them. Explain why in `docs/` or the commit.
+Code style lives in [CONVENTIONS.md](CONVENTIONS.md). Follow it for all generated code.
+If a task needs a break from it, ask first.
+
 - Prefer small named functions over nested clutter. Pure functions for arithmetic.
 - Split lines when they go beyond 80 characters.
 
