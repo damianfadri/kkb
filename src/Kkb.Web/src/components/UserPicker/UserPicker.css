@@ -70,3 +70,13 @@
   color: var(--text);
   letter-spacing: 0.02em;
 }
+
+.context-menu-sheet .picker-add {
+  padding: 9px 4.5px 13.5px;
+  margin-bottom: 9px;
+}
+
+.context-menu-sheet .picker-add-input {
+  font-size: 1rem;
+  padding: 11.25px 13.5px;
+}

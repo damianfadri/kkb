@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react'
 import type { CSSProperties, ReactNode } from 'react'
+import BottomSheet, { useIsMobile } from '../BottomSheet/BottomSheet'
 import './ContextMenu.css'
 
 interface ContextMenuProps {
@@ -16,6 +17,7 @@ export default function ContextMenu({
   children,
 }: ContextMenuProps) {
   const menuRef = useRef<HTMLDivElement>(null)
+  const mobile = useIsMobile()
 
   useEffect(() => {
     const handleClick = (event: MouseEvent) => {
@@ -33,6 +35,16 @@ export default function ContextMenu({
       document.removeEventListener('keydown', handleKey)
     }
   }, [onClose])
+
+  if (mobile) {
+    return (
+      <BottomSheet onClose={onClose} label="Options">
+        <div className="context-menu-sheet" ref={menuRef}>
+          {children}
+        </div>
+      </BottomSheet>
+    )
+  }
 
   const style = {
     top: position.top,

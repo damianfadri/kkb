@@ -72,6 +72,29 @@
   font-weight: 700;
 }
 
+.context-menu-sheet {
+  display: flex;
+  flex-direction: column;
+  gap: 2.25px;
+  padding: 4.5px 0 0;
+}
+
+.context-menu-sheet .context-menu-option {
+  min-height: 49.5px;
+  padding: 11.25px 13.5px;
+  font-size: 1rem;
+}
+
+.context-menu-sheet .context-menu-option-name {
+  font-size: 1rem;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.context-menu-sheet .context-menu-separator {
+  margin: 9px 0;
+}
+
 @media (max-width: 800px) {
   .context-menu {
     width: min(315px, calc(100vw - 27px));
