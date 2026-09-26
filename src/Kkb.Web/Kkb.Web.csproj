@@ -14,12 +14,12 @@
     <None Include="package-lock.json" />
     <None Include="vite.config.ts" />
     <None Include="tsconfig*.json" />
-    <None Include="src\**" />
+    <None Include="src/**" />
   </ItemGroup>
 
   <Target Name="RestoreSpaPackages"
           BeforeTargets="Restore;CollectPackageReferences;BuildSpa"
-          Condition="!Exists('$(MSBuildProjectDirectory)\node_modules')">
+           Condition="!Exists('$(MSBuildProjectDirectory)/node_modules')">
     <Exec Command="npm ci" WorkingDirectory="$(MSBuildProjectDirectory)" />
   </Target>
 

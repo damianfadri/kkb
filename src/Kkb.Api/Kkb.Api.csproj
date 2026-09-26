@@ -4,7 +4,7 @@
     <TargetFramework>net10.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
-    <SpaDistPath>..\Kkb.Web\dist</SpaDistPath>
+    <SpaDistPath>../Kkb.Web/dist</SpaDistPath>
     <StaticWebAssetsEnabled>false</StaticWebAssetsEnabled>
     <UserSecretsId>b6102ea3-d4c8-4b66-b4d7-3154d5a83d8e</UserSecretsId>
   </PropertyGroup>
@@ -17,9 +17,9 @@
 
   <Target Name="PublishSpa" AfterTargets="Publish" Condition="Exists('$(SpaDistPath)')">
     <ItemGroup>
-      <SpaFiles Include="$(SpaDistPath)\**" />
+      <SpaFiles Include="$(SpaDistPath)/**" />
     </ItemGroup>
-    <Copy SourceFiles="@(SpaFiles)" DestinationFiles="$(PublishDir)wwwroot\%(RecursiveDir)%(Filename)%(Extension)" />
+    <Copy SourceFiles="@(SpaFiles)" DestinationFiles="$(PublishDir)wwwroot/%(RecursiveDir)%(Filename)%(Extension)" />
   </Target>
 
 </Project>
