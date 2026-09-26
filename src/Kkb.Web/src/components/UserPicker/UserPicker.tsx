@@ -2,6 +2,7 @@ import { useState } from 'react'
 import type { FormEvent } from 'react'
 import type { User } from '../../types'
 import Avatar from '../Avatar/Avatar'
+import { useIsMobile } from '../BottomSheet/BottomSheet'
 import ContextMenu from '../ContextMenu/ContextMenu'
 import './UserPicker.css'
 
@@ -33,13 +34,16 @@ export default function UserPicker({
 }: UserPickerProps) {
   const [draft, setDraft] = useState('')
   const [shaking, setShaking] = useState(false)
+  const mobile = useIsMobile()
+
+  const isSelected = (userId: string) => selectedIds.includes(userId)
 
   const query = draft.trim().toLowerCase()
   const filteredUsers = query
     ? users.filter((user) => user.name.toLowerCase().includes(query))
-    : users
-
-  const isSelected = (userId: string) => selectedIds.includes(userId)
+    : [...users].sort(
+        (a, b) => Number(isSelected(b.id)) - Number(isSelected(a.id)),
+      )
 
   const handleSubmit = (event: FormEvent) => {
     event.preventDefault()
@@ -62,7 +66,7 @@ export default function UserPicker({
       <form className="picker-add" onSubmit={handleSubmit}>
         <input
           className={`picker-add-input${shaking ? ' shake' : ''}`}
-          autoFocus
+          autoFocus={!mobile}
           value={draft}
           maxLength={12}
           placeholder="Search or add a name"
@@ -74,36 +78,42 @@ export default function UserPicker({
           aria-label="Search or add a name"
         />
       </form>
-      {filteredUsers.length === 0 ? (
-        <p className="picker-empty">
-          {users.length === 0 ? (
-            <>
-              <span className="picker-empty-title">No one here yet.</span>
-              <span className="picker-empty-hint">Type a name and press Enter.</span>
-            </>
-          ) : (
-            <>
-              <span className="picker-empty-title">No match for "{draft.trim()}".</span>
-              <span className="picker-empty-hint">Press Enter to add it.</span>
-            </>
-          )}
-        </p>
-      ) : (
-        filteredUsers.map((user) => (
-          <button
-            key={user.id}
-            type="button"
-            className={`context-menu-option${isSelected(user.id) ? ' selected' : ''}`}
-            onClick={() => onToggle(user.id)}
-          >
-            <Avatar name={user.name} color={user.color} size={35} />
-            <span className="context-menu-option-name">{user.name}</span>
-            {isSelected(user.id) && (
-              <span className="context-menu-option-checkmark">✓</span>
+      <div className="picker-list">
+        {filteredUsers.length === 0 ? (
+          <p className="picker-empty">
+            {users.length === 0 ? (
+              <>
+                <span className="picker-empty-title">No one here yet.</span>
+                <span className="picker-empty-hint">
+                  Type a name and press Enter.
+                </span>
+              </>
+            ) : (
+              <>
+                <span className="picker-empty-title">
+                  No match for "{draft.trim()}".
+                </span>
+                <span className="picker-empty-hint">Press Enter to add it.</span>
+              </>
             )}
-          </button>
-        ))
-      )}
+          </p>
+        ) : (
+          filteredUsers.map((user) => (
+            <button
+              key={user.id}
+              type="button"
+              className={`context-menu-option${isSelected(user.id) ? ' selected' : ''}`}
+              onClick={() => onToggle(user.id)}
+            >
+              <Avatar name={user.name} color={user.color} size={35} />
+              <span className="context-menu-option-name">{user.name}</span>
+              {isSelected(user.id) && (
+                <span className="context-menu-option-checkmark">✓</span>
+              )}
+            </button>
+          ))
+        )}
+      </div>
     </ContextMenu>
   )
 }
