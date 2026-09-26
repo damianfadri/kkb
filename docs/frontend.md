@@ -70,6 +70,14 @@ people, the title shows the full title when it is cut off or the edit hint over 
 icon, and the options button labels itself. Since the
 tooltip needs content, it works everywhere.
 
+Below 800px every popup except the delete confirmation becomes a bottom sheet: the
+options context menu, the owner picker, and the tooltip breakdowns. The sheet slides up
+from the screen bottom, closes on backdrop tap, handle drag, or Escape, and locks body
+scroll while open. Tooltips open on tap there instead of hover: tapping a row or bill
+total reveals its amount, discount, and service charge, and tapping a cut-off title shows
+the full title. The owner column keeps hover-only names on desktop; on mobile the picker
+sheet already lists the people.
+
 The layout is scaled to 90% of a full-size design, value by value, at every viewport (the
 browser `zoom` property is unreliable on mobile, so the sizes are set explicitly). Below
 1280px the table additionally shows only owner, item, and total. There the tooltip also

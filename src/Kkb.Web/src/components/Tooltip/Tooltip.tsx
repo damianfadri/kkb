@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import type { ReactNode, RefObject } from 'react'
+import BottomSheet, { useIsMobile } from '../BottomSheet/BottomSheet'
 import './Tooltip.css'
 
 interface UseTooltipResult {
@@ -14,6 +15,7 @@ export function useTooltip(screen: RefObject<HTMLElement | null>): UseTooltipRes
   const [below, setBelow] = useState(false)
   const [dims, setDims] = useState({ width: 0, height: 0 })
   const elRef = useRef<HTMLDivElement>(null)
+  const mobile = useIsMobile()
 
   useEffect(() => {
     const el = elRef.current
@@ -26,6 +28,7 @@ export function useTooltip(screen: RefObject<HTMLElement | null>): UseTooltipRes
   }, [content, dims])
 
   const moveTip = (event: React.MouseEvent<HTMLElement>) => {
+    if (mobile) return
     const anchor = screen.current
     if (!anchor) return
     const rect = anchor.getBoundingClientRect()
@@ -46,7 +49,24 @@ export function useTooltip(screen: RefObject<HTMLElement | null>): UseTooltipRes
 
   const hideTip = () => setContent(null)
 
-  const element = content ? (
+  if (!content) {
+    return { element: null, showTip, moveTip, hideTip }
+  }
+
+  if (mobile) {
+    return {
+      element: (
+        <BottomSheet onClose={hideTip} label="Details">
+          <div className="tooltip-sheet">{content}</div>
+        </BottomSheet>
+      ),
+      showTip,
+      moveTip,
+      hideTip,
+    }
+  }
+
+  const element = (
     <div
       ref={elRef}
       className={`tooltip${below ? ' tooltip-below' : ' tooltip-above'}`}
@@ -54,7 +74,7 @@ export function useTooltip(screen: RefObject<HTMLElement | null>): UseTooltipRes
     >
       {content}
     </div>
-  ) : null
+  )
 
   return { element, showTip, moveTip, hideTip }
 }

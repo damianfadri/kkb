@@ -1,0 +1,63 @@
+.sheet-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  background: rgb(35 34 31 / 0.5);
+  animation: sheet-fade 160ms ease;
+}
+
+@keyframes sheet-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+.sheet {
+  width: 100%;
+  max-height: min(85vh, 85dvh);
+  display: flex;
+  flex-direction: column;
+  border-radius: 20.25px 20.25px 0 0;
+  background: var(--surface);
+  box-shadow: var(--shadow-md);
+  animation: sheet-up 220ms ease;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+@keyframes sheet-up {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+.sheet-handle-zone {
+  flex: none;
+  padding: 11.25px 0 6.75px;
+  cursor: grab;
+  touch-action: none;
+}
+
+.sheet-handle {
+  width: 40.5px;
+  height: 4.5px;
+  margin: 0 auto;
+  border-radius: 999px;
+  background: var(--border-strong);
+}
+
+.sheet-body {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  padding: 6.75px 18px 22.5px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sheet-backdrop,
+  .sheet {
+    animation: none;
+  }
+}

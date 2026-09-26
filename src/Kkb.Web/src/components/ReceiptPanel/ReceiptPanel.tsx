@@ -5,6 +5,7 @@ import type { ComputedItem, User } from '../../types'
 import { formatPesos, formatServiceChargeHeader } from '../../format'
 import { useReceiptStore } from '../../store'
 import AvatarBundle from '../AvatarBundle/AvatarBundle'
+import { useIsMobile } from '../BottomSheet/BottomSheet'
 import EditableText from '../EditableText/EditableText'
 import UserPicker from '../UserPicker/UserPicker'
 
@@ -41,6 +42,7 @@ export default function ReceiptPanel({ showTip, moveTip, hideTip }: ReceiptPanel
   const [isCompact, setIsCompact] = useState(() =>
     window.matchMedia('(max-width: 1280px)').matches,
   )
+  const mobile = useIsMobile()
   const wrapperRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
@@ -112,6 +114,30 @@ export default function ReceiptPanel({ showTip, moveTip, hideTip }: ReceiptPanel
     if (user && pickerItem) ensureAssignment(pickerItem, user.id)
   }
 
+  const showOwnersTip = (
+    event: React.MouseEvent<HTMLElement>,
+    owners: User[],
+  ) => {
+    if (!mobile && owners.length > 0) {
+      showTip(event, owners.map((o) => o.name).join(', '))
+    }
+  }
+
+  const showItemTip = (
+    event: React.MouseEvent<HTMLElement>,
+    item: ComputedItem,
+  ) => {
+    if (mobile || isCompact) {
+      showTip(event, tooltipRows(totalTip(item)))
+    }
+  }
+
+  const showGrandTip = (event: React.MouseEvent<HTMLElement>) => {
+    if (mobile || isCompact) {
+      showTip(event, tooltipRows(grandTip()))
+    }
+  }
+
   return (
     <div className="card-anchor" ref={wrapperRef}>
       <div className="card">
@@ -134,12 +160,8 @@ export default function ReceiptPanel({ showTip, moveTip, hideTip }: ReceiptPanel
                   <tr key={item.id} className="item-row">
                     <td
                       className="col-owner"
-                      onMouseEnter={(event) => {
-                        if (owners.length > 0) {
-                          showTip(event, owners.map((o) => o.name).join(', '))
-                        }
-                      }}
-                      onMouseMove={moveTip}
+                      onMouseEnter={(event) => showOwnersTip(event, owners)}
+                      onMouseMove={mobile ? undefined : moveTip}
                       onMouseLeave={hideTip}
                     >
                       <AvatarBundle owners={owners} onClick={(e) => togglePicker(item.id, e)} />
@@ -172,10 +194,13 @@ export default function ReceiptPanel({ showTip, moveTip, hideTip }: ReceiptPanel
                     <td
                       className="col-num col-total strong"
                       onMouseEnter={(event) => {
-                        if (isCompact) showTip(event, tooltipRows(totalTip(item)))
+                        if (!mobile) showItemTip(event, item)
                       }}
-                      onMouseMove={moveTip}
+                      onMouseMove={mobile ? undefined : moveTip}
                       onMouseLeave={hideTip}
+                      onClick={(event) => {
+                        if (mobile) showItemTip(event, item)
+                      }}
                     >
                       <span className="cell-editable">
                         {formatPesos(item.total)}
@@ -200,10 +225,13 @@ export default function ReceiptPanel({ showTip, moveTip, hideTip }: ReceiptPanel
                 <td
                   className="col-num col-total strong"
                   onMouseEnter={(event) => {
-                    if (isCompact) showTip(event, tooltipRows(grandTip()))
+                    if (!mobile) showGrandTip(event)
                   }}
-                  onMouseMove={moveTip}
+                  onMouseMove={mobile ? undefined : moveTip}
                   onMouseLeave={hideTip}
+                  onClick={(event) => {
+                    if (mobile) showGrandTip(event)
+                  }}
                 >
                   {formatPesos(total)}
                 </td>

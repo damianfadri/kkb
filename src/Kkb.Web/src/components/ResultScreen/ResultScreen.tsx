@@ -3,6 +3,7 @@ import './ResultScreen.css'
 import { DEFAULT_RECEIPT_TITLE, TITLE_MAX_LENGTH } from '../../constants'
 import { useReceiptStore } from '../../store'
 import Button from '../Button/Button'
+import { useIsMobile } from '../BottomSheet/BottomSheet'
 import ContextMenu from '../ContextMenu/ContextMenu'
 import DeleteModal from '../DeleteModal/DeleteModal'
 import EditableText from '../EditableText/EditableText'
@@ -29,11 +30,18 @@ export default function ResultScreen({ onReset, onDelete }: ResultScreenProps) {
   const screenRef = useRef<HTMLElement>(null)
   const titleRef = useRef<HTMLSpanElement>(null)
   const actionsRef = useRef<HTMLDivElement>(null)
+  const mobile = useIsMobile()
   const { element: tooltip, showTip, moveTip, hideTip } = useTooltip(screenRef)
 
   const titleTruncated = (): boolean => {
     const el = titleRef.current
     return el !== null && el.scrollWidth > el.clientWidth
+  }
+
+  const showTitleTip = (event: React.MouseEvent<HTMLElement>) => {
+    if (titleTruncated()) {
+      showTip(event, <span className="tooltip-title">{title}</span>)
+    }
   }
 
   const commitTitle = (draftTitle: string) => {
@@ -78,12 +86,13 @@ export default function ResultScreen({ onReset, onDelete }: ResultScreenProps) {
                   className="receipt-title-text"
                   ref={titleRef}
                   onMouseEnter={(event) => {
-                    if (titleTruncated()) {
-                      showTip(event, <span className="tooltip-title">{title}</span>)
-                    }
+                    if (!mobile) showTitleTip(event)
                   }}
-                  onMouseMove={moveTip}
+                  onMouseMove={mobile ? undefined : moveTip}
                   onMouseLeave={hideTip}
+                  onClick={(event) => {
+                    if (mobile) showTitleTip(event)
+                  }}
                 >
                   {title}
                 </span>

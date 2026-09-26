@@ -50,3 +50,34 @@
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }
+
+.tooltip-sheet {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  padding: 9px 4.5px 4.5px;
+  font-size: 0.95rem;
+  font-weight: 500;
+  line-height: 1.45;
+  color: var(--text);
+}
+
+.tooltip-sheet .tooltip-title {
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.tooltip-sheet .tooltip-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 4.5px 0;
+}
+
+.tooltip-sheet .tooltip-label {
+  color: var(--muted);
+}
+
+.tooltip-sheet .tooltip-value {
+  font-weight: 700;
+}
