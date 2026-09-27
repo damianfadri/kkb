@@ -201,6 +201,9 @@ describe('ReceiptPanel', () => {
     expect(
       useReceiptStore.getState().ownerOf[computed.items[0].id],
     ).toEqual([])
+    expect(
+      screen.getAllByRole('button', { name: 'Unassigned' }),
+    ).toHaveLength(3)
   })
 
   it('shows a row breakdown on hover when compact', () => {
