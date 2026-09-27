@@ -8,7 +8,7 @@ using Xunit;
 using AppImage = Kkb.Application.Abstractions.Image;
 using SharpImage = SixLabors.ImageSharp.Image;
 
-namespace Kkb.Tests;
+namespace Kkb.Api.Tests;
 
 public sealed class ReceiptImageDownscalerTests
 {

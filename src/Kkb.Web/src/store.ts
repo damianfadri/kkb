@@ -1,8 +1,16 @@
 import { create } from 'zustand'
-import type { CachedReceipt, ComputedItem, ComputedReceipt, User } from './types'
-import { COLOR_SEED, DEFAULT_RECEIPT_TITLE } from './constants'
-import { deleteReceipt, saveReceipt } from './cache'
-import { applyItemEdit, recalculateServiceCharge as recalcServiceCharge } from './calc'
+import type {
+  CachedReceipt,
+  ComputedItem,
+  ComputedReceipt,
+  User,
+} from '@src/types'
+import { COLOR_SEED, DEFAULT_RECEIPT_TITLE } from '@src/constants'
+import { deleteReceipt, saveReceipt } from '@src/cache'
+import {
+  applyItemEdit,
+  recalculateServiceCharge as recalcServiceCharge,
+} from '@src/calc'
 
 const colorFor = (name: string): string => {
   let hash = 0

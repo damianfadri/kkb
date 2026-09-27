@@ -3,7 +3,7 @@ import type {
   ComputedReceipt,
   ExplodedItem,
   ScannedReceipt,
-} from './types'
+} from '@src/types'
 import {
   AMOUNT_SCALE,
   DRIFT_LINE_NAME,
@@ -12,7 +12,7 @@ import {
   RATE_SCALE,
   SERVICE_CHARGE_RATE_SCALE,
   VAT_RATE,
-} from './constants'
+} from '@src/constants'
 
 const newId = (): string =>
   typeof crypto !== 'undefined' && 'randomUUID' in crypto

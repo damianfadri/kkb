@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import type { MouseEvent, ReactNode, RefObject } from 'react'
-import BottomSheet from '../BottomSheet/BottomSheet'
-import { useIsMobile } from '../../hooks/useIsMobile'
+import BottomSheet from '@src/components/BottomSheet/BottomSheet'
+import { useIsMobile } from '@src/hooks/useIsMobile'
 import './Tooltip.css'
 
 interface UseTooltipResult {

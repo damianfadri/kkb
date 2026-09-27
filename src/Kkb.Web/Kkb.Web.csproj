@@ -15,12 +15,16 @@
     <None Include="vite.config.ts" />
     <None Include="tsconfig*.json" />
     <None Include="src/**" />
+    <None Include="..\..\tests\Kkb.Web.Tests\**" />
   </ItemGroup>
 
   <Target Name="RestoreSpaPackages"
           BeforeTargets="Restore;CollectPackageReferences;BuildSpa"
-           Condition="!Exists('$(MSBuildProjectDirectory)/node_modules')">
-    <Exec Command="npm ci" WorkingDirectory="$(MSBuildProjectDirectory)" />
+           Condition="!Exists('$(MSBuildProjectDirectory)/../../node_modules')">
+    <Exec
+      Command="npm ci"
+      WorkingDirectory="$(MSBuildProjectDirectory)\..\.."
+    />
   </Target>
 
   <Target Name="BuildSpa" BeforeTargets="Build">

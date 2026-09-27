@@ -5,7 +5,7 @@ using Microsoft.Extensions.Logging;
 using NSubstitute;
 using Xunit;
 
-namespace Kkb.Tests;
+namespace Kkb.Api.Tests;
 
 public sealed class ScanReceiptCommandHandlerLoggerTests
 {

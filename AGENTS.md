@@ -37,6 +37,7 @@ SPA, from `src/Kkb.Web`, or the equivalent from the repo root:
     npm run dev       # hot reload, http://localhost:5173, proxies /api to the API
     npm run build     # type-check (tsc -b) and emit the SPA to dist/
     npm run preview   # serve the built SPA
+    npm test          # run the SPA suite (vitest)
 
 Start the API first, then `npm run dev`. A running API also serves the built SPA at
 `http://localhost:5174`.

@@ -20,7 +20,7 @@ jobs:
         with:
           node-version: '22'
           cache: 'npm'
-          cache-dependency-path: src/Kkb.Web/package-lock.json
+          cache-dependency-path: package-lock.json
 
       - name: Set up .NET Core
         uses: actions/setup-dotnet@v4

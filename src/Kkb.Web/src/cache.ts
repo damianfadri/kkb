@@ -1,4 +1,4 @@
-import type { CachedReceipt } from './types'
+import type { CachedReceipt } from '@src/types'
 
 const PREFIX = 'kkb:'
 const CACHE_VERSION = 4

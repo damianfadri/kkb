@@ -4,6 +4,13 @@
 to the backend API, which forwards it to Gemini and returns the scan. All arithmetic
 happens here.
 
+The vitest suite lives at `tests/Kkb.Web.Tests` in the repo root, next to the xunit project
+`tests/Kkb.Api.Tests`; a wrapper `Kkb.Web.Tests.csproj` puts it in the solution. It runs from the
+web app folder with `npm test`. npm installs into a single hoisted `node_modules` at the repo
+root (workspace root `package.json`), so both the web app and the test suite resolve
+dependencies from it. Imports reaching across folders use the
+`@src` alias for `src/`; sibling imports stay relative.
+
 ## Layout
 
 The app lives at `src/Kkb.Web`: `package.json`, `vite.config.ts`, `index.html`, and the

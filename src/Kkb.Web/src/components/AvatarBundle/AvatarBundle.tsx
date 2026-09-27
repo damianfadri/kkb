@@ -1,6 +1,6 @@
 import type { CSSProperties, MouseEvent } from 'react'
-import type { User } from '../../types'
-import Avatar from '../Avatar/Avatar'
+import type { User } from '@src/types'
+import Avatar from '@src/components/Avatar/Avatar'
 import './AvatarBundle.css'
 
 interface AvatarBundleProps {

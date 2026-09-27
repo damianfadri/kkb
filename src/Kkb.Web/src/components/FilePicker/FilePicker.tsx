@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react'
 import type { ChangeEvent, DragEvent } from 'react'
-import Button from '../Button/Button'
+import Button from '@src/components/Button/Button'
 import './FilePicker.css'
 
 interface FilePickerProps {

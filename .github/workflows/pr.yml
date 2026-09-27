@@ -19,7 +19,10 @@ jobs:
         with:
           node-version: '22'
           cache: 'npm'
-          cache-dependency-path: src/Kkb.Web/package-lock.json
+          cache-dependency-path: package-lock.json
+
+      - name: Install SPA packages
+        run: npm ci
 
       - name: Set up .NET
         uses: actions/setup-dotnet@v4
