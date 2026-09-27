@@ -119,6 +119,24 @@ describe('UserPicker', () => {
     expect(buttons[1]).toHaveTextContent('Ana')
   })
 
+  it('limits the list to names matching the search', () => {
+    render(
+      <UserPicker
+        {...pickerProps([
+          user('1', 'Ana'),
+          user('2', 'Bo'),
+          user('3', 'Cy'),
+        ])}
+      />,
+    )
+    fireEvent.change(searchBox(), { target: { value: 'an' } })
+    const buttons = screen.getAllByRole('button')
+    expect(buttons).toHaveLength(1)
+    expect(buttons[0]).toHaveTextContent('Ana')
+    expect(screen.queryByText('Bo')).toBeNull()
+    expect(screen.queryByText('Cy')).toBeNull()
+  })
+
   it('stops shaking when the animation ends', () => {
     render(
       <UserPicker
