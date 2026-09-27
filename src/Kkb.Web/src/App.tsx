@@ -1,8 +1,21 @@
+import { useEffect, useLayoutEffect } from 'react'
 import { Navigate, Route, Routes } from 'react-router-dom'
 import ReceiptView from '@src/routes/ReceiptView'
 import UploadFlow from '@src/routes/UploadFlow'
+import {
+  installHistoryTransitions,
+  signalCommit,
+} from '@src/viewTransition'
 
 export default function App() {
+  useLayoutEffect(() => {
+    signalCommit()
+  })
+
+  useEffect(() => {
+    installHistoryTransitions()
+  }, [])
+
   return (
     <main>
       <Routes>

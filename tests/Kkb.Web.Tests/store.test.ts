@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { useReceiptStore } from '@src/store'
-import { loadReceipt } from '@src/cache'
+import { loadReceipt, saveReceipt } from '@src/cache'
 import {
   computedFixture,
   resetApp,
@@ -172,6 +172,38 @@ describe('editItem', () => {
   })
 })
 
+describe('startScan', () => {
+  beforeEach(() => {
+    resetApp()
+  })
+
+  it('marks the receipt as scanning before data arrives', () => {
+    saveReceipt('hash-s', {
+      computedReceipt: computedFixture(),
+      title: 'Lunch',
+      users: [],
+      ownerOf: {},
+    })
+    state().startScan('hash-s', new File(['bytes'], 'r.jpg'))
+    expect(state().scanStatus).toBe('scanning')
+    expect(state().receiptHash).toBe('hash-s')
+    expect(state().receipt).toBeNull()
+  })
+
+  it('records a failure message', () => {
+    state().reportScanError('Nope.')
+    expect(state().scanStatus).toBe('failed')
+    expect(state().scanError).toBe('Nope.')
+  })
+
+  it('clears the scan state on reset', () => {
+    state().reportScanError('Nope.')
+    state().reset()
+    expect(state().scanStatus).toBe('idle')
+    expect(state().scanError).toBeNull()
+  })
+})
+
 describe('reset and delete', () => {
   beforeEach(() => {
     resetApp()
@@ -186,8 +218,6 @@ describe('reset and delete', () => {
 
   it('clears storage after delete', () => {
     state().acceptResult('hash-d', computedFixture())
-    state().beginCrumple()
-    expect(state().crumpling).toBe(true)
     state().clearAfterDelete()
     expect(loadReceipt('hash-d')).toBeNull()
     expect(state().receipt).toBeNull()

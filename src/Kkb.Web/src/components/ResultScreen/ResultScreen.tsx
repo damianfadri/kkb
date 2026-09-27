@@ -9,6 +9,7 @@ import ContextMenu from '@src/components/ContextMenu/ContextMenu'
 import DeleteModal from '@src/components/DeleteModal/DeleteModal'
 import EditableText from '@src/components/EditableText/EditableText'
 import ReceiptPanel from '@src/components/ReceiptPanel/ReceiptPanel'
+import Skeleton from '@src/components/Skeleton/Skeleton'
 import SummaryPanel from '@src/components/SummaryPanel/SummaryPanel'
 import { useTooltip } from '@src/components/Tooltip/Tooltip'
 
@@ -19,7 +20,7 @@ interface ResultScreenProps {
 
 export default function ResultScreen({ onReset, onDelete }: ResultScreenProps) {
   const title = useReceiptStore((s) => s.title)
-  const crumpling = useReceiptStore((s) => s.crumpling)
+  const loading = useReceiptStore((s) => s.receipt === null)
   const setTitle = useReceiptStore((s) => s.setTitle)
   const recalculateServiceCharge = useReceiptStore(
     (s) => s.recalculateServiceCharge,
@@ -71,87 +72,101 @@ export default function ResultScreen({ onReset, onDelete }: ResultScreenProps) {
   }
 
   return (
-    <section className={`screen result-screen${crumpling ? ' crumpling' : ''}`} ref={screenRef}>
+    <section
+      className={`screen result-screen${loading ? ' loading' : ''}`}
+      ref={screenRef}
+      aria-busy={loading}
+    >
       <header className="result-header">
         <div>
           <span className="eyebrow">Your receipt</span>
-          <EditableText
-            value={title}
-            maxLength={TITLE_MAX_LENGTH}
-            inputClassName="receipt-title-input"
-            ariaLabel="Receipt title"
-            onCommit={commitTitle}
-            renderDisplay={(startEditing) => (
-              <h1 className="receipt-title">
-                <span
-                  className="receipt-title-text"
-                  ref={titleRef}
-                  onMouseEnter={(event) => {
-                    if (!mobile) showTitleTip(event)
-                  }}
-                  onMouseMove={mobile ? undefined : moveTip}
-                  onMouseLeave={hideTip}
-                  onClick={(event) => {
-                    if (mobile) showTitleTip(event)
-                  }}
-                >
-                  {title}
-                </span>
-                <span
-                  onClick={startEditing}
-                >
-                  <EditIcon />
-                </span>
-              </h1>
-            )}
-          />
-        </div>
-        <div className="result-actions" ref={actionsRef}>
-          <Button
-            variant="icon"
-            onClick={toggleMenu}
-            aria-label="Receipt options"
-            aria-haspopup="menu"
-            aria-expanded={menuOpen}
-          >
-            <span aria-hidden="true">...</span>
-          </Button>
-          {menuOpen && menuPos && (
-            <ContextMenu position={menuPos} align="right" onClose={closeMenu}>
-              <button
-                type="button"
-                className="context-menu-option"
-                onClick={() => {
-                  closeMenu()
-                  recalculateServiceCharge(true)
-                }}
-              >
-                Recalculate SC
-              </button>
-              <button
-                type="button"
-                className="context-menu-option"
-                onClick={() => {
-                  closeMenu()
-                  recalculateServiceCharge(false)
-                }}
-              >
-                Recalculate SC w/o Discount
-              </button>
-              <div className="context-menu-separator" />
-              <button
-                type="button"
-                className="context-menu-option danger"
-                onClick={() => {
-                  closeMenu()
-                  setConfirming(true)
-                }}
-              >
-                Delete receipt
-              </button>
-            </ContextMenu>
+          {loading ? (
+            <h1 className="receipt-title">
+              <Skeleton
+                className="skeleton-title"
+                width="min(18rem, 62%)"
+                height="1.5rem"
+              />
+            </h1>
+          ) : (
+            <EditableText
+              value={title}
+              maxLength={TITLE_MAX_LENGTH}
+              inputClassName="receipt-title-input"
+              ariaLabel="Receipt title"
+              onCommit={commitTitle}
+              renderDisplay={(startEditing) => (
+                <h1 className="receipt-title">
+                  <span
+                    className="receipt-title-text"
+                    ref={titleRef}
+                    onMouseEnter={(event) => {
+                      if (!mobile) showTitleTip(event)
+                    }}
+                    onMouseMove={mobile ? undefined : moveTip}
+                    onMouseLeave={hideTip}
+                    onClick={(event) => {
+                      if (mobile) showTitleTip(event)
+                    }}
+                  >
+                    {title}
+                  </span>
+                  <span onClick={startEditing}>
+                    <EditIcon />
+                  </span>
+                </h1>
+              )}
+            />
           )}
         </div>
+        {!loading && (
+          <div className="result-actions" ref={actionsRef}>
+            <Button
+              variant="icon"
+              onClick={toggleMenu}
+              aria-label="Receipt options"
+              aria-haspopup="menu"
+              aria-expanded={menuOpen}
+            >
+              <span aria-hidden="true">...</span>
+            </Button>
+            {menuOpen && menuPos && (
+              <ContextMenu position={menuPos} align="right" onClose={closeMenu}>
+                <button
+                  type="button"
+                  className="context-menu-option"
+                  onClick={() => {
+                    closeMenu()
+                    recalculateServiceCharge(true)
+                  }}
+                >
+                  Recalculate SC
+                </button>
+                <button
+                  type="button"
+                  className="context-menu-option"
+                  onClick={() => {
+                    closeMenu()
+                    recalculateServiceCharge(false)
+                  }}
+                >
+                  Recalculate SC w/o Discount
+                </button>
+                <div className="context-menu-separator" />
+                <button
+                  type="button"
+                  className="context-menu-option danger"
+                  onClick={() => {
+                    closeMenu()
+                    setConfirming(true)
+                  }}
+                >
+                  Delete receipt
+                </button>
+              </ContextMenu>
+            )}
+          </div>
+        )}
       </header>
 
       <SummaryPanel />

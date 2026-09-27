@@ -23,6 +23,8 @@
   --shadow-md: 0 13.5px 36px rgb(35 34 31 / 0.08);
   --radius-lg: 20.25px;
   --radius-md: 13.5px;
+  --skeleton-base: #e6dfd2;
+  --skeleton-highlight: #fffdf8;
 }
 
 html {
@@ -77,6 +79,35 @@ main {
   letter-spacing: 0.18em;
   text-transform: uppercase;
   color: var(--accent);
+}
+
+.receipt-surface {
+  view-transition-name: receipt-surface;
+}
+
+.upload-content {
+  view-transition-name: upload-content;
+}
+
+.receipt-content {
+  view-transition-name: receipt-content;
+}
+
+.receipt-title {
+  view-transition-name: receipt-title;
+}
+
+::view-transition-group(receipt-surface) {
+  animation-duration: 420ms;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+::view-transition-group(receipt-content) {
+  animation-duration: 360ms;
+}
+
+::view-transition-group(receipt-title) {
+  animation-duration: 320ms;
 }
 
 @media (max-width: 800px) {
