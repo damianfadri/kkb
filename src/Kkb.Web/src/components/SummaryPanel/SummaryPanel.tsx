@@ -1,8 +1,8 @@
 import './SummaryPanel.css'
-import { formatPesos } from '../../format'
-import { totalForOwner } from '../../calc'
-import { useReceiptStore } from '../../store'
-import Avatar from '../Avatar/Avatar'
+import { formatPesos } from '@src/format'
+import { totalForOwner } from '@src/calc'
+import { useReceiptStore } from '@src/store'
+import Avatar from '@src/components/Avatar/Avatar'
 
 export default function SummaryPanel() {
   const users = useReceiptStore((s) => s.users)

@@ -1,13 +1,13 @@
 import { useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import './ReceiptPanel.css'
-import type { ComputedItem, User } from '../../types'
-import { formatPesos, formatServiceChargeHeader } from '../../format'
-import { useReceiptStore } from '../../store'
-import AvatarBundle from '../AvatarBundle/AvatarBundle'
-import { useIsMobile } from '../BottomSheet/BottomSheet'
-import EditableText from '../EditableText/EditableText'
-import UserPicker from '../UserPicker/UserPicker'
+import type { ComputedItem, User } from '@src/types'
+import { formatPesos, formatServiceChargeHeader } from '@src/format'
+import { useReceiptStore } from '@src/store'
+import AvatarBundle from '@src/components/AvatarBundle/AvatarBundle'
+import { useIsMobile } from '@src/components/BottomSheet/BottomSheet'
+import EditableText from '@src/components/EditableText/EditableText'
+import UserPicker from '@src/components/UserPicker/UserPicker'
 
 interface ReceiptPanelProps {
   showTip: (event: React.MouseEvent<HTMLElement>, content: ReactNode) => void

@@ -1,8 +1,8 @@
 import { useEffect } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
-import { useReceiptStore } from '../store'
-import { loadReceipt } from '../cache'
-import ResultScreen from '../components/ResultScreen/ResultScreen'
+import { useReceiptStore } from '@src/store'
+import { loadReceipt } from '@src/cache'
+import ResultScreen from '@src/components/ResultScreen/ResultScreen'
 
 export default function ReceiptView() {
   const { hash } = useParams()

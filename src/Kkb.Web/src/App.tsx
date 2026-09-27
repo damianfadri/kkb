@@ -1,6 +1,6 @@
 import { Navigate, Route, Routes } from 'react-router-dom'
-import ReceiptView from './routes/ReceiptView'
-import UploadFlow from './routes/UploadFlow'
+import ReceiptView from '@src/routes/ReceiptView'
+import UploadFlow from '@src/routes/UploadFlow'
 
 export default function App() {
   return (

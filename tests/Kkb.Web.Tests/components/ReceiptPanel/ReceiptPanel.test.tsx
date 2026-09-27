@@ -1,0 +1,312 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { fireEvent, render, screen, within } from '@testing-library/react'
+import ReceiptPanel from '@src/components/ReceiptPanel/ReceiptPanel'
+import { useReceiptStore } from '@src/store'
+import { processReceipt } from '@src/calc'
+import { formatPesos } from '@src/format'
+import {
+  mockViewport,
+  resetApp,
+  scannedFixture,
+  seedReceipt,
+} from '../../utils'
+
+function panel() {
+  return render(
+    <ReceiptPanel
+      showTip={vi.fn()}
+      moveTip={vi.fn()}
+      hideTip={vi.fn()}
+    />,
+  )
+}
+
+describe('ReceiptPanel', () => {
+  beforeEach(() => {
+    resetApp()
+    mockViewport(false)
+  })
+
+  it('renders every exploded row', () => {
+    seedReceipt()
+    panel()
+    expect(screen.getByText('Burger')).toBeInTheDocument()
+    expect(screen.getAllByText('Fries')).toHaveLength(2)
+    expect(screen.getByText('250.00')).toBeInTheDocument()
+  })
+
+  it('heads the charge column with the floored rate', () => {
+    seedReceipt()
+    panel()
+    expect(screen.getByText('SC (8%)')).toBeInTheDocument()
+  })
+
+  it('hides the discount column without discounts', () => {
+    seedReceipt()
+    panel()
+    expect(screen.queryByText('Discount')).not.toBeInTheDocument()
+  })
+
+  it('shows the discount column with discounts', () => {    const scanned = scannedFixture()
+    scanned.discountPercent = 10
+    useReceiptStore
+      .getState()
+      .acceptResult('disc', processReceipt(scanned))
+    panel()
+    expect(screen.getByText('Discount')).toBeInTheDocument()
+  })
+
+  it('foots gross, charge, and bill totals', () => {
+    seedReceipt()
+    const view = panel()
+    const foot = view.container.querySelector('tfoot')
+    const text = foot?.textContent ?? ''
+    expect(text).toContain('450.00')
+    expect(text).toContain('35.00')
+    expect(text).toContain('485.00')
+  })
+
+  it('foots the discount total with discounts', () => {
+    const scanned = scannedFixture()
+    scanned.discountPercent = 10
+    useReceiptStore
+      .getState()
+      .acceptResult('disc-foot', processReceipt(scanned))
+    const view = panel()
+    const foot = view.container.querySelector('tfoot')
+    const text = foot?.textContent ?? ''
+    expect(text).toContain('450.00')
+    expect(text).toContain('45.00')
+    expect(text).toContain('35.00')
+    expect(text).toContain('440.00')
+  })
+
+  it('commits a cell edit to the store', () => {
+    const computed = seedReceipt()
+    panel()
+    fireEvent.click(screen.getByText('250.00'))
+    const input = screen.getByDisplayValue('250.00')
+    fireEvent.change(input, { target: { value: '300' } })
+    fireEvent.keyDown(input, { key: 'Enter' })
+    expect(
+      useReceiptStore.getState().receipt?.items[0].amount,
+    ).toBe(300)
+    expect(computed.items[0].amount).toBe(250)
+  })
+
+  it('commits discount and charge edits to the store', () => {
+    const scanned = scannedFixture()
+    scanned.discountPercent = 10
+    useReceiptStore
+      .getState()
+      .acceptResult('disc-edit', processReceipt(scanned))
+    panel()
+    fireEvent.click(screen.getByText('25.00'))
+    const discountInput = screen.getByDisplayValue('25.00')
+    fireEvent.change(discountInput, { target: { value: '30' } })
+    fireEvent.keyDown(discountInput, { key: 'Enter' })
+    const items = useReceiptStore.getState().receipt?.items ?? []
+    expect(items[0].discount).toBe(30)
+    const chargeText = formatPesos(items[0].serviceCharge)
+    fireEvent.click(screen.getByText(chargeText))
+    const chargeInput = screen.getByDisplayValue(chargeText)
+    fireEvent.change(chargeInput, { target: { value: '9' } })
+    fireEvent.keyDown(chargeInput, { key: 'Enter' })
+    expect(
+      useReceiptStore.getState().receipt?.items[0].serviceCharge,
+    ).toBe(9)
+  })
+
+  it('ignores edits that are not positive money', () => {
+    seedReceipt()
+    panel()
+    fireEvent.click(screen.getByText('250.00'))
+    const input = screen.getByDisplayValue('250.00')
+    fireEvent.change(input, { target: { value: 'abc' } })
+    fireEvent.keyDown(input, { key: 'Enter' })
+    expect(
+      useReceiptStore.getState().receipt?.items[0].amount,
+    ).toBe(250)
+    fireEvent.change(input, { target: { value: '-5' } })
+    fireEvent.keyDown(input, { key: 'Enter' })
+    expect(
+      useReceiptStore.getState().receipt?.items[0].amount,
+    ).toBe(250)
+  })
+
+  it('adds a person and assigns them through the picker', () => {
+    const computed = seedReceipt()
+    panel()
+    const unassigned = screen.getAllByRole('button', {
+      name: 'Unassigned',
+    })[0]
+    fireEvent.click(unassigned)
+    const box = screen.getByPlaceholderText(
+      'Search or add a name',
+    ) as HTMLInputElement
+    const form = box.closest('form') as HTMLFormElement
+    fireEvent.change(box, { target: { value: 'ana' } })
+    fireEvent.submit(form)
+    const state = useReceiptStore.getState()
+    expect(state.users.map((user) => user.name)).toEqual(['Ana'])
+    expect(state.ownerOf[computed.items[0].id]).toEqual([
+      state.users[0].id,
+    ])
+  })
+
+  it('toggles an assignment off from the picker', () => {
+    const computed = seedReceipt()
+    const state = useReceiptStore.getState()
+    const ana = state.addUser('Ana')
+    if (!ana) {
+      throw new Error('Expected a user.')
+    }
+    state.ensureAssignment(computed.items[0].id, ana.id)
+    panel()
+    fireEvent.click(screen.getByRole('button', { name: 'Ana' }))
+    fireEvent.click(screen.getByText('Ana'))
+    expect(
+      useReceiptStore.getState().ownerOf[computed.items[0].id],
+    ).toEqual([])
+  })
+
+  it('shows a row breakdown on hover when compact', () => {
+    mockViewport(false, true)
+    const showTip = vi.fn()
+    seedReceipt()
+    const view = render(
+      <ReceiptPanel
+        showTip={showTip}
+        moveTip={vi.fn()}
+        hideTip={vi.fn()}
+      />,
+    )
+    const totals = view.container.querySelectorAll(
+      'tbody .col-total',
+    )
+    fireEvent.mouseEnter(totals[0])
+    expect(showTip).toHaveBeenCalledOnce()
+  })
+
+  it('breaks a row total into its parts', () => {
+    mockViewport(false, true)
+    const showTip = vi.fn()
+    seedReceipt()
+    const view = render(
+      <ReceiptPanel
+        showTip={showTip}
+        moveTip={vi.fn()}
+        hideTip={vi.fn()}
+      />,
+    )
+    const totals = view.container.querySelectorAll(
+      'tbody .col-total',
+    )
+    fireEvent.mouseEnter(totals[0])
+    const content = showTip.mock.calls[0][1]
+    const breakdown = within(render(<div>{content}</div>).container)
+    expect(breakdown.getByText('Amount:')).toBeInTheDocument()
+    expect(
+      breakdown.getByText('Service charge:'),
+    ).toBeInTheDocument()
+    expect(breakdown.getByText('Total:')).toBeInTheDocument()
+    expect(breakdown.getByText('250.00')).toBeInTheDocument()
+  })
+
+  it('breaks the bill total into its parts', () => {
+    mockViewport(false, true)
+    const showTip = vi.fn()
+    seedReceipt()
+    const view = render(
+      <ReceiptPanel
+        showTip={showTip}
+        moveTip={vi.fn()}
+        hideTip={vi.fn()}
+      />,
+    )
+    const totals = view.container.querySelectorAll(
+      'tfoot .col-total',
+    )
+    fireEvent.mouseEnter(totals[0])
+    const content = showTip.mock.calls[0][1]
+    const breakdown = within(render(<div>{content}</div>).container)
+    expect(breakdown.getByText('450.00')).toBeInTheDocument()
+    expect(breakdown.getByText('485.00')).toBeInTheDocument()
+  })
+
+  it('names the owners of a row on hover', () => {
+    const computed = seedReceipt()
+    const state = useReceiptStore.getState()
+    const ana = state.addUser('Ana')
+    if (!ana) {
+      throw new Error('Expected a user.')
+    }
+    state.ensureAssignment(computed.items[0].id, ana.id)
+    const showTip = vi.fn()
+    const view = render(
+      <ReceiptPanel
+        showTip={showTip}
+        moveTip={vi.fn()}
+        hideTip={vi.fn()}
+      />,
+    )
+    const owners = view.container.querySelectorAll(
+      'tbody .col-owner',
+    )
+    fireEvent.mouseEnter(owners[0])
+    expect(showTip).toHaveBeenCalledOnce()
+    expect(showTip.mock.calls[0][1]).toBe('Ana')
+    fireEvent.mouseEnter(owners[1])
+    expect(showTip).toHaveBeenCalledOnce()
+  })
+
+  it('closes the picker on a second avatar click', () => {
+    seedReceipt()
+    panel()
+    const unassigned = screen.getAllByRole('button', {
+      name: 'Unassigned',
+    })[0]
+    fireEvent.click(unassigned)
+    expect(
+      screen.getByPlaceholderText('Search or add a name'),
+    ).toBeInTheDocument()
+    fireEvent.click(unassigned)
+    expect(
+      screen.queryByPlaceholderText('Search or add a name'),
+    ).toBeNull()
+  })
+
+  it('accepts thousands separators in cell edits', () => {
+    seedReceipt()
+    panel()
+    fireEvent.click(screen.getByText('250.00'))
+    const input = screen.getByDisplayValue('250.00')
+    fireEvent.change(input, { target: { value: '1,000' } })
+    fireEvent.keyDown(input, { key: 'Enter' })
+    expect(
+      useReceiptStore.getState().receipt?.items[0].amount,
+    ).toBe(1000)
+  })
+
+  it('assigns an existing match from the search box', () => {
+    const computed = seedReceipt()
+    const ana = useReceiptStore.getState().addUser('Ana')
+    if (!ana) {
+      throw new Error('Expected a user.')
+    }
+    panel()
+    const unassigned = screen.getAllByRole('button', {
+      name: 'Unassigned',
+    })[0]
+    fireEvent.click(unassigned)
+    const box = screen.getByPlaceholderText(
+      'Search or add a name',
+    ) as HTMLInputElement
+    const form = box.closest('form') as HTMLFormElement
+    fireEvent.change(box, { target: { value: 'an' } })
+    fireEvent.submit(form)
+    expect(
+      useReceiptStore.getState().ownerOf[computed.items[0].id],
+    ).toEqual([ana.id])
+  })
+})

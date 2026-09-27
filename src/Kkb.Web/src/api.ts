@@ -1,4 +1,4 @@
-import type { ScannedReceipt } from './types'
+import type { ScannedReceipt } from '@src/types'
 
 export async function scanReceipt(file: File): Promise<ScannedReceipt> {
   const form = new FormData()

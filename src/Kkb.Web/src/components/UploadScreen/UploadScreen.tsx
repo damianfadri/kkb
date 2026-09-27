@@ -1,4 +1,4 @@
-import FilePicker from '../FilePicker/FilePicker'
+import FilePicker from '@src/components/FilePicker/FilePicker'
 import './UploadScreen.css'
 
 interface UploadScreenProps {

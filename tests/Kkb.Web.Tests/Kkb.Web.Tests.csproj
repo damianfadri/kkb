@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <EnableDefaultItems>false</EnableDefaultItems>
+    <DisableFastUpToDateCheck>true</DisableFastUpToDateCheck>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.0.1" />
+    <None Include="**/*.test.ts" />
+    <None Include="**/*.test.tsx" />
+    <None Include="setup.ts" />
+    <None Include="env.ts" />
+    <None Include="utils.ts" />
+  </ItemGroup>
+
+  <Target Name="RunSpaSuite" BeforeTargets="VSTest">
+    <Exec
+      Command="npm test"
+      WorkingDirectory="$(MSBuildProjectDirectory)\..\..\src\Kkb.Web"
+    />
+  </Target>
+
+</Project>

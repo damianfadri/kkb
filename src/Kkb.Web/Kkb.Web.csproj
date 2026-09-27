@@ -15,6 +15,7 @@
     <None Include="vite.config.ts" />
     <None Include="tsconfig*.json" />
     <None Include="src/**" />
+    <None Include="..\..\tests\Kkb.Web.Tests\**" />
   </ItemGroup>
 
   <Target Name="RestoreSpaPackages"

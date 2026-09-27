@@ -1,9 +1,9 @@
 import { useState } from 'react'
 import type { FormEvent } from 'react'
-import type { User } from '../../types'
-import Avatar from '../Avatar/Avatar'
-import { useIsMobile } from '../BottomSheet/BottomSheet'
-import ContextMenu from '../ContextMenu/ContextMenu'
+import type { User } from '@src/types'
+import Avatar from '@src/components/Avatar/Avatar'
+import { useIsMobile } from '@src/components/BottomSheet/BottomSheet'
+import ContextMenu from '@src/components/ContextMenu/ContextMenu'
 import './UserPicker.css'
 
 interface UserPickerProps {

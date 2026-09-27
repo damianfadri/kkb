@@ -1,11 +1,11 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { scanReceipt } from '../api'
-import { processReceipt } from '../calc'
-import { useReceiptStore } from '../store'
-import { hashFile, loadReceipt } from '../cache'
-import UploadScreen from '../components/UploadScreen/UploadScreen'
-import ProcessingScreen from '../components/ProcessingScreen/ProcessingScreen'
+import { scanReceipt } from '@src/api'
+import { processReceipt } from '@src/calc'
+import { useReceiptStore } from '@src/store'
+import { hashFile, loadReceipt } from '@src/cache'
+import UploadScreen from '@src/components/UploadScreen/UploadScreen'
+import ProcessingScreen from '@src/components/ProcessingScreen/ProcessingScreen'
 
 export default function UploadFlow() {
   const [fileName, setFileName] = useState<string | null>(null)

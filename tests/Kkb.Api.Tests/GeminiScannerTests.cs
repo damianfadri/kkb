@@ -6,7 +6,7 @@ using Kkb.Infrastructure.Gemini;
 using Microsoft.Extensions.Options;
 using Xunit;
 
-namespace Kkb.Tests;
+namespace Kkb.Api.Tests;
 
 public sealed class GeminiScannerTests
 {

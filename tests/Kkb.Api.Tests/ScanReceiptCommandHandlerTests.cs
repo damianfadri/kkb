@@ -4,7 +4,7 @@ using Kkb.Domain;
 using NSubstitute;
 using Xunit;
 
-namespace Kkb.Tests;
+namespace Kkb.Api.Tests;
 
 public sealed class ScanReceiptCommandHandlerTests
 {

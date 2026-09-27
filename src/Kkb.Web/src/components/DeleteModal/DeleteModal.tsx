@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import Button from '../Button/Button'
+import Button from '@src/components/Button/Button'
 import './DeleteModal.css'
 
 interface DeleteModalProps {
