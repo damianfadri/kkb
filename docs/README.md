@@ -13,6 +13,9 @@ running it.
 [backend.md](backend.md) — the API, the CQRS layout, the endpoint, the upload contract,
 and configuration.
 
+[versioning.md](versioning.md) — one git-derived version for the API and the SPA, and where
+it shows.
+
 [billing.md](billing.md) — Philippine restaurant billing. VAT-inclusive prices, service
 charge, what a receipt does and does not let you derive.
 

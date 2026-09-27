@@ -11,7 +11,9 @@ builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<ScanExceptionHandler>();
 builder.Services.AddApplication();
 builder.Services.AddInfrastructure(builder.Configuration);
+builder.Services.AddSingleton<AppVersion>();
 builder.Services.AddScoped<ScanReceiptEndpoint>();
+builder.Services.AddScoped<HealthEndpoint>();
 
 var rateLimit = builder.Configuration
     .GetSection(RateLimitSettings.SectionName)
@@ -79,6 +81,10 @@ app.MapPost(
         endpoint.HandleAsync(file, cancellationToken))
     .DisableAntiforgery()
     .RequireRateLimiting(RateLimitSettings.PolicyName);
+
+app.MapGet(
+    HealthEndpoint.Route,
+    (HealthEndpoint endpoint) => endpoint.Handle());
 
 if (spaRoot is not null)
 {

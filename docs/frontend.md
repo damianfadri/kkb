@@ -29,6 +29,9 @@ React sources under `src/`.
   title, the people, and the item-to-owner assignments. It also runs the scan, so the call
   survives the navigation that starts it. Mutations persist to the cache.
   Components read from the store instead of drilling props.
+- `src/version.ts` — the app version, read from `VITE_APP_VERSION`, which the .NET build
+  sets. A bare `npm run dev` or `npm test` falls back to `0.0.0-dev`. See
+  [versioning.md](versioning.md).
 - `src/viewTransition.ts` — wraps a DOM update in `document.startViewTransition` so the
   dropzone and the receipt panel morph into each other. Falls back to a plain update when
   the API is missing or `prefers-reduced-motion` is set.
@@ -36,7 +39,9 @@ React sources under `src/`.
 Routing uses React Router. The URL path names the screen: `/` is upload, `/receipt/<id>`
 is a saved receipt. `src/routes/UploadFlow.tsx` hashes the file, starts the scan, and
 navigates to the receipt; `src/routes/ReceiptView.tsx` shows the skeleton while the scan
-runs, hydrates a saved receipt, and bails to upload when an id is not cached.
+runs, hydrates a saved receipt, and bails to upload when an id is not cached. `App`
+renders a shared `Footer` on every screen; it reads `APP_VERSION` and shows
+`kkb <version>`.
 
 ## Caching and bookmarking
 

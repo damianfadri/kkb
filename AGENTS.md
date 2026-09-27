@@ -14,6 +14,7 @@ in [docs/](docs/README.md). Read it before changing what the app computes.
 [docs/backend.md](docs/backend.md) — the API, the CQRS layout, endpoints, config.
 [docs/billing.md](docs/billing.md) — VAT-inclusive prices, service charge, rate derivation.
 [docs/apportionment.md](docs/apportionment.md) — getting VAT and service charge onto each line.
+[docs/versioning.md](docs/versioning.md) — how the version is derived and when to bump it.
 [docs/tasks/](docs/tasks/) — open tasks, including a free line's service charge share.
 
 Keep them current. A change to business rules or calculation lands in `docs/`, not here
@@ -60,7 +61,8 @@ No marketing tone.
 ## Structure
 
 - `src/Kkb.Api/` — ASP.NET Core minimal-API host. `POST /api/receipts/scan` receives the
-  image and returns the scan. Wires the command handler and the Gemini client via DI.
+  image and returns the scan; `GET /api/health` reports the version. Wires the command
+  handler and the Gemini client via DI.
 - `src/Kkb.Application/` — CQRS. `ScanReceiptCommand` + handler behind the
   `ICommandHandler` abstraction, the `IScanner` port, DI registration.
 - `src/Kkb.Domain/` — the scanned-receipt model `{ serviceCharge, discountPercent, items }`;
@@ -81,6 +83,8 @@ No marketing tone.
   ownerOf. Mutations persist to `localStorage` through `cache.ts`. Components subscribe
   directly; no prop drilling for document state.
 - `src/components/` — presentational React. Renders, never computes business totals.
+- `version.json`, `Directory.Build.props` — the git-derived version. See
+  [docs/versioning.md](docs/versioning.md).
 
 ## Arithmetic rules
 
@@ -115,6 +119,20 @@ If a task needs a break from it, ask first.
 
 - Prefer small named functions over nested clutter. Pure functions for arithmetic.
 - Split lines when they go beyond 80 characters.
+
+## Versioning
+
+The version is `major.minor.release`. Every push to `main` raises `release` on its own, so a
+bug fix or small feature needs no manual bump. NBGV computes `release` from the git history.
+
+Bump `major` or `minor` by hand in `version.json` for a notable change, and leave `release`
+alone:
+
+- `minor` — something important was added and users should upgrade now.
+- `major` — the app is effectively new, so older saved receipts may not load.
+
+Editing `version.json` resets `release`, which then rises again with each push. See
+[docs/versioning.md](docs/versioning.md).
 
 ## Git
 

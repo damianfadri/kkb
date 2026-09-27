@@ -1,8 +1,8 @@
 # Backend
 
-`Kkb.Api` is an ASP.NET Core minimal-API host. It does exactly one thing: accept a receipt
-image and return the scan as JSON. All arithmetic stays in the browser. There is no
-database and no other endpoint.
+`Kkb.Api` is an ASP.NET Core minimal-API host. It does two things: accept a receipt image and
+return the scan as JSON, and report the running version. All arithmetic stays in the browser.
+There is no database.
 
 The scan call is a CQRS command. `POST /api/receipts/scan` is the command's only
 transport. Application, Infrastructure, and Domain are separate class libraries so the
@@ -23,8 +23,8 @@ business orchestration never imports HTTP or Gemini specifics.
   server fault, not a scan fault. Reads `Gemini` config; registers itself as a typed
   `HttpClient`.
 - `src/Kkb.Api/` — the host. `Program.cs` wires the layers, maps the endpoint, enforces the
-  upload contract, and serves the built SPA. `ScanExceptionHandler` turns a
-  `ScanFailedException` into a `502` problem response; anything else stays `500`.
+  upload contract, maps the health endpoint, and serves the built SPA. `ScanExceptionHandler`
+  turns a `ScanFailedException` into a `502` problem response; anything else stays `500`.
   It only maps. Logging lives in the decorator.
 
 ## Endpoint
@@ -50,6 +50,12 @@ Upstream scan failures are `502` problem responses. The `detail` is written for 
 diner: Gemini's HTTP status, non-JSON text, a missing items list, or "Gemini returned
 nothing". A missing key and other server faults stay `500`. The SPA reads `detail`
 and shows it on the upload screen.
+
+## Health
+
+`GET /api/health` returns `200` and `{ "status": "healthy", "version": "1.0.x" }`. It reports
+the version stamped into the assembly, with no database or dependency checks. It is not rate
+limited. See [versioning.md](versioning.md).
 
 ## CQRS
 
