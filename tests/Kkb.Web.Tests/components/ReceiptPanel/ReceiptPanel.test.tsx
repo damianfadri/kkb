@@ -309,4 +309,57 @@ describe('ReceiptPanel', () => {
       useReceiptStore.getState().ownerOf[computed.items[0].id],
     ).toEqual([ana.id])
   })
+
+  it('updates the row total and foots after an amount edit', () => {
+    seedReceipt()
+    const view = panel()
+    fireEvent.click(screen.getByText('250.00'))
+    const input = screen.getByDisplayValue('250.00')
+    fireEvent.change(input, { target: { value: '300' } })
+    fireEvent.keyDown(input, { key: 'Enter' })
+    const row = view.container.querySelector('tbody .item-row')
+    expect(row?.textContent).toContain('321.00')
+    const foot =
+      view.container.querySelector('tfoot')?.textContent ?? ''
+    expect(foot).toContain('500.00')
+    expect(foot).toContain('535.00')
+  })
+
+  it('updates the row total and foots after a discount edit', () => {
+    const scanned = scannedFixture()
+    scanned.discountPercent = 10
+    useReceiptStore
+      .getState()
+      .acceptResult('disc-row', processReceipt(scanned))
+    const view = panel()
+    fireEvent.click(screen.getByText('25.00'))
+    const input = screen.getByDisplayValue('25.00')
+    fireEvent.change(input, { target: { value: '30' } })
+    fireEvent.keyDown(input, { key: 'Enter' })
+    const row = view.container.querySelector('tbody .item-row')
+    expect(row?.textContent).toContain('239.25')
+    const foot =
+      view.container.querySelector('tfoot')?.textContent ?? ''
+    expect(foot).toContain('50.00')
+    expect(foot).toContain('435.00')
+  })
+
+  it('updates the row total and foots after a charge edit', () => {
+    const scanned = scannedFixture()
+    scanned.discountPercent = 10
+    useReceiptStore
+      .getState()
+      .acceptResult('disc-sc', processReceipt(scanned))
+    const view = panel()
+    fireEvent.click(screen.getByText('19.44'))
+    const input = screen.getByDisplayValue('19.44')
+    fireEvent.change(input, { target: { value: '9' } })
+    fireEvent.keyDown(input, { key: 'Enter' })
+    const row = view.container.querySelector('tbody .item-row')
+    expect(row?.textContent).toContain('234.00')
+    const foot =
+      view.container.querySelector('tfoot')?.textContent ?? ''
+    expect(foot).toContain('24.56')
+    expect(foot).toContain('429.56')
+  })
 })
