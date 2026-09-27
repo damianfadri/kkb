@@ -218,6 +218,36 @@ describe('ResultScreen', () => {
       within(summary).getByText('Ana'),
     ).toBeInTheDocument()
   })
+
+  it('strips a removed person from every row they owned', () => {
+    const computed = seedReceipt()
+    const state = useReceiptStore.getState()
+    const ana = state.addUser('Ana')
+    if (!ana) {
+      throw new Error('Expected a user.')
+    }
+    state.ensureAssignment(computed.items[0].id, ana.id)
+    state.ensureAssignment(computed.items[1].id, ana.id)
+    const view = resultScreen()
+    expect(
+      screen.getAllByRole('button', { name: 'Ana' }),
+    ).toHaveLength(2)
+    expect(
+      screen.getAllByRole('button', { name: 'Unassigned' }),
+    ).toHaveLength(1)
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Remove Ana' }),
+    )
+    expect(
+      screen.queryByRole('button', { name: 'Ana' }),
+    ).toBeNull()
+    expect(
+      screen.getAllByRole('button', { name: 'Unassigned' }),
+    ).toHaveLength(3)
+    expect(
+      Object.values(useReceiptStore.getState().ownerOf),
+    ).toEqual([[], [], []])
+  })
 })
 
 describe('ResultScreen on mobile', () => {
