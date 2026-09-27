@@ -248,6 +248,37 @@ describe('ResultScreen', () => {
       Object.values(useReceiptStore.getState().ownerOf),
     ).toEqual([[], [], []])
   })
+
+  it('keeps the remaining owner when a shared row loses one', () => {
+    const computed = seedReceipt()
+    const state = useReceiptStore.getState()
+    const ana = state.addUser('Ana')
+    const bo = state.addUser('Bo')
+    if (!ana || !bo) {
+      throw new Error('Expected users.')
+    }
+    state.ensureAssignment(computed.items[0].id, ana.id)
+    state.ensureAssignment(computed.items[0].id, bo.id)
+    const view = resultScreen()
+    expect(
+      screen.getByRole('button', { name: '2 people' }),
+    ).toBeInTheDocument()
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Remove Ana' }),
+    )
+    expect(
+      screen.queryByRole('button', { name: '2 people' }),
+    ).toBeNull()
+    expect(
+      screen.getAllByRole('button', { name: 'Bo' }),
+    ).toHaveLength(1)
+    expect(
+      screen.queryByRole('button', { name: 'Remove Ana' }),
+    ).toBeNull()
+    expect(
+      useReceiptStore.getState().ownerOf[computed.items[0].id],
+    ).toEqual([bo.id])
+  })
 })
 
 describe('ResultScreen on mobile', () => {
