@@ -59,7 +59,7 @@ export default function FilePicker({ onFile }: FilePickerProps) {
 
   return (
     <div
-      className={`dropzone${dragging ? ' dragging' : ''}`}
+      className={`dropzone receipt-surface${dragging ? ' dragging' : ''}`}
       onClick={openPicker}
       onKeyDown={(event) => {
         if (event.key === 'Enter' || event.key === ' ') {
@@ -84,34 +84,36 @@ export default function FilePicker({ onFile }: FilePickerProps) {
       tabIndex={0}
       aria-label="Upload a receipt photo"
     >
-      <div className="dropzone-icon" aria-hidden="true">
-        <svg
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="1.5"
-          strokeLinecap="round"
-          strokeLinejoin="round"
+      <div className="dropzone-inner upload-content">
+        <div className="dropzone-icon" aria-hidden="true">
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z" />
+            <path d="M14 2v4a2 2 0 0 0 2 2h4" />
+            <path d="M8 13h8" />
+            <path d="M8 17h5" />
+            <path d="M8 9h1" />
+          </svg>
+        </div>
+        <p className="dropzone-title">Drop your receipt here</p>
+        <p className="dropzone-hint">or tap to browse your Gallery</p>
+        <p className="dropzone-formats">JPG, PNG, WebP, HEIC</p>
+        <Button
+          variant="primary"
+          onClick={(event) => {
+            event.stopPropagation()
+            openPicker()
+          }}
         >
-          <path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z" />
-          <path d="M14 2v4a2 2 0 0 0 2 2h4" />
-          <path d="M8 13h8" />
-          <path d="M8 17h5" />
-          <path d="M8 9h1" />
-        </svg>
+          Choose a receipt photo
+        </Button>
       </div>
-      <p className="dropzone-title">Drop your receipt here</p>
-      <p className="dropzone-hint">or tap to browse your Gallery</p>
-      <p className="dropzone-formats">JPG, PNG, WebP, HEIC</p>
-      <Button
-        variant="primary"
-        onClick={(event) => {
-          event.stopPropagation()
-          openPicker()
-        }}
-      >
-        Choose a receipt photo
-      </Button>
       <input
         ref={inputRef}
         type="file"

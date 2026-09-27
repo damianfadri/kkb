@@ -8,6 +8,7 @@ import { useReceiptStore } from '@src/store'
 import AvatarBundle from '@src/components/AvatarBundle/AvatarBundle'
 import { useIsMobile } from '@src/hooks/useIsMobile'
 import EditableText from '@src/components/EditableText/EditableText'
+import Skeleton from '@src/components/Skeleton/Skeleton'
 import UserPicker from '@src/components/UserPicker/UserPicker'
 
 interface ReceiptPanelProps {
@@ -21,6 +22,10 @@ interface TooltipRow {
   value: number
 }
 
+const SKELETON_NAME_WIDTHS = ['62%', '78%', '54%', '70%', '46%', '66%']
+
+const NO_ITEMS: ComputedItem[] = []
+
 const tooltipRows = (rows: TooltipRow[]): ReactNode =>
   rows.map((row) => (
     <span key={row.label} className="tooltip-row">
@@ -31,7 +36,7 @@ const tooltipRows = (rows: TooltipRow[]): ReactNode =>
 
 export default function ReceiptPanel({ showTip, moveTip, hideTip }: ReceiptPanelProps) {
   const users = useReceiptStore((s) => s.users)
-  const items = useReceiptStore((s) => s.receipt?.items ?? [])
+  const items = useReceiptStore((s) => s.receipt?.items ?? NO_ITEMS)
   const ownerOf = useReceiptStore((s) => s.ownerOf)
   const grossTotal = useReceiptStore((s) => s.receipt?.grossTotal ?? 0)
   const serviceCharge = useReceiptStore((s) => s.receipt?.serviceCharge ?? 0)
@@ -39,6 +44,7 @@ export default function ReceiptPanel({ showTip, moveTip, hideTip }: ReceiptPanel
     (s) => s.receipt?.serviceChargeRate ?? 0,
   )
   const total = useReceiptStore((s) => s.receipt?.total ?? 0)
+  const loading = useReceiptStore((s) => s.receipt === null)
   const addUser = useReceiptStore((s) => s.addUser)
   const ensureAssignment = useReceiptStore((s) => s.ensureAssignment)
   const toggleAssignment = useReceiptStore((s) => s.toggleAssignment)
@@ -143,10 +149,22 @@ export default function ReceiptPanel({ showTip, moveTip, hideTip }: ReceiptPanel
     }
   }
 
+  if (loading) {
+    return (
+      <div className="card-anchor" ref={wrapperRef}>
+        <div className="card receipt-surface">
+          <div className="table-scroll receipt-content" aria-hidden="true">
+            <SkeletonTable />
+          </div>
+        </div>
+      </div>
+    )
+  }
+
   return (
     <div className="card-anchor" ref={wrapperRef}>
-      <div className="card">
-        <div className="table-scroll">
+      <div className="card receipt-surface">
+        <div className="table-scroll receipt-content">
           <table className="items">
             <thead>
               <tr>
@@ -257,6 +275,74 @@ export default function ReceiptPanel({ showTip, moveTip, hideTip }: ReceiptPanel
         />
       )}
     </div>
+  )
+}
+
+function SkeletonTable() {
+  return (
+    <table className="items">
+      <thead>
+        <tr>
+          <th className="col-owner">Owner</th>
+          <th className="col-item">Item</th>
+          <th className="col-num col-amount">Amount</th>
+          <th className="col-num col-discount">Discount</th>
+          <th className="col-num col-service">
+            SC (
+            <Skeleton className="skeleton-rate" width={26} height={11} inline />
+            %)
+          </th>
+          <th className="col-num col-total">Total</th>
+        </tr>
+      </thead>
+      <tbody>
+        {SKELETON_NAME_WIDTHS.map((nameWidth, index) => (
+          <tr key={index} className="item-row">
+            <td className="col-owner">
+              <Skeleton
+                shape="circle"
+                width={28}
+                height={28}
+                className="skeleton-owner"
+              />
+            </td>
+            <td className="col-item">
+              <Skeleton width={nameWidth} height={13} />
+            </td>
+            <td className="col-num col-amount">
+              <Skeleton className="skeleton-num" width={64} height={13} />
+            </td>
+            <td className="col-num col-discount">
+              <Skeleton className="skeleton-num" width={48} height={13} />
+            </td>
+            <td className="col-num col-service">
+              <Skeleton className="skeleton-num" width={64} height={13} />
+            </td>
+            <td className="col-num col-total strong">
+              <Skeleton className="skeleton-num" width={72} height={13} />
+            </td>
+          </tr>
+        ))}
+      </tbody>
+      <tfoot>
+        <tr className="summary grand">
+          <td className="col-owner" />
+          <td className="col-item" />
+          <td className="col-num col-amount">
+            <Skeleton className="skeleton-num" width={64} height={14} />
+          </td>
+          <td className="col-num col-discount">
+            <Skeleton className="skeleton-num" width={48} height={14} />
+          </td>
+          <td className="col-num col-service">
+            <Skeleton className="skeleton-num" width={64} height={14} />
+          </td>
+          <td className="col-num col-total strong">
+            <Skeleton className="skeleton-num" width={72} height={14} />
+          </td>
+        </tr>
+      </tfoot>
+    </table>
   )
 }
 

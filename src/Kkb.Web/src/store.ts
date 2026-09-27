@@ -6,11 +6,18 @@ import type {
   User,
 } from '@src/types'
 import { COLOR_SEED, DEFAULT_RECEIPT_TITLE } from '@src/constants'
-import { deleteReceipt, saveReceipt } from '@src/cache'
+import { deleteReceipt, loadReceipt, saveReceipt } from '@src/cache'
+import { scanReceipt } from '@src/api'
 import {
   applyItemEdit,
+  processReceipt,
   recalculateServiceCharge as recalcServiceCharge,
 } from '@src/calc'
+import { runViewTransition } from '@src/viewTransition'
+
+export type ScanStatus = 'idle' | 'scanning' | 'ready' | 'failed'
+
+const MIN_SKELETON_MS = 500
 
 const colorFor = (name: string): string => {
   let hash = 0
@@ -30,16 +37,29 @@ const newId = (): string =>
 const defaultOwnerOf = (receipt: ComputedReceipt): Record<string, string[]> =>
   Object.fromEntries(receipt.items.map((item) => [item.id, []]))
 
+const emptyDocument = () => ({
+  receipt: null,
+  receiptHash: null,
+  title: DEFAULT_RECEIPT_TITLE,
+  users: [] as User[],
+  ownerOf: {} as Record<string, string[]>,
+})
+
+let scanToken = 0
+
 interface ReceiptStore {
   receipt: ComputedReceipt | null
   receiptHash: string | null
   title: string
   users: User[]
   ownerOf: Record<string, string[]>
-  crumpling: boolean
+  scanStatus: ScanStatus
+  scanError: string | null
 
   hydrate: (hash: string, cached: CachedReceipt) => void
   acceptResult: (hash: string, receipt: ComputedReceipt) => void
+  startScan: (hash: string, file: File) => void
+  reportScanError: (message: string) => void
   setTitle: (title: string) => void
   addUser: (name: string) => User | null
   removeUser: (id: string) => void
@@ -47,9 +67,15 @@ interface ReceiptStore {
   toggleAssignment: (itemId: string, userId: string) => void
   editItem: (itemId: string, field: keyof ComputedItem, value: number) => void
   recalculateServiceCharge: (withDiscount: boolean) => void
-  beginCrumple: () => void
   reset: () => void
   clearAfterDelete: () => void
+}
+
+const holdSkeleton = async (startedAt: number): Promise<void> => {
+  const remaining = MIN_SKELETON_MS - (Date.now() - startedAt)
+  if (remaining > 0) {
+    await new Promise((resolve) => setTimeout(resolve, remaining))
+  }
 }
 
 export const useReceiptStore = create<ReceiptStore>()((set, get) => {
@@ -64,13 +90,19 @@ export const useReceiptStore = create<ReceiptStore>()((set, get) => {
     })
   }
 
+  const beginScan = (hash: string) => {
+    set({
+      ...emptyDocument(),
+      receiptHash: hash,
+      scanStatus: 'scanning',
+      scanError: null,
+    })
+  }
+
   return {
-    receipt: null,
-    receiptHash: null,
-    title: DEFAULT_RECEIPT_TITLE,
-    users: [],
-    ownerOf: {},
-    crumpling: false,
+    ...emptyDocument(),
+    scanStatus: 'idle',
+    scanError: null,
 
     hydrate: (hash, cached) => {
       set({
@@ -79,7 +111,8 @@ export const useReceiptStore = create<ReceiptStore>()((set, get) => {
         title: cached.title ?? DEFAULT_RECEIPT_TITLE,
         users: cached.users.map((user) => ({ ...user, color: colorFor(user.name) })),
         ownerOf: cached.ownerOf,
-        crumpling: false,
+        scanStatus: 'ready',
+        scanError: null,
       })
     },
 
@@ -90,9 +123,46 @@ export const useReceiptStore = create<ReceiptStore>()((set, get) => {
         title: DEFAULT_RECEIPT_TITLE,
         users: [],
         ownerOf: defaultOwnerOf(receipt),
-        crumpling: false,
+        scanStatus: 'ready',
+        scanError: null,
       })
       persist()
+    },
+
+    startScan: (hash, file) => {
+      const token = ++scanToken
+      beginScan(hash)
+      const startedAt = Date.now()
+      void (async () => {
+        try {
+          const cached = loadReceipt(hash)
+          if (cached) {
+            await holdSkeleton(startedAt)
+            if (token !== scanToken) return
+            runViewTransition(() => get().hydrate(hash, cached))
+            return
+          }
+          const scanned = await scanReceipt(file)
+          const computed = processReceipt(scanned)
+          await holdSkeleton(startedAt)
+          if (token !== scanToken) return
+          runViewTransition(() => get().acceptResult(hash, computed))
+        } catch (err: unknown) {
+          if (token !== scanToken) return
+          set({
+            ...emptyDocument(),
+            receiptHash: hash,
+            scanStatus: 'failed',
+            scanError:
+              err instanceof Error ? err.message : 'Something went wrong.',
+          })
+        }
+      })()
+    },
+
+    reportScanError: (message) => {
+      scanToken++
+      set({ ...emptyDocument(), scanStatus: 'failed', scanError: message })
     },
 
     setTitle: (title) => {
@@ -157,29 +227,16 @@ export const useReceiptStore = create<ReceiptStore>()((set, get) => {
       persist()
     },
 
-    beginCrumple: () => set({ crumpling: true }),
-
-    reset: () =>
-      set({
-        receipt: null,
-        receiptHash: null,
-        title: DEFAULT_RECEIPT_TITLE,
-        users: [],
-        ownerOf: {},
-        crumpling: false,
-      }),
+    reset: () => {
+      scanToken++
+      set({ ...emptyDocument(), scanStatus: 'idle', scanError: null })
+    },
 
     clearAfterDelete: () => {
       const { receiptHash } = get()
       if (receiptHash) deleteReceipt(receiptHash)
-      set({
-        receipt: null,
-        receiptHash: null,
-        title: DEFAULT_RECEIPT_TITLE,
-        users: [],
-        ownerOf: {},
-        crumpling: false,
-      })
+      scanToken++
+      set({ ...emptyDocument(), scanStatus: 'idle', scanError: null })
     },
   }
 })

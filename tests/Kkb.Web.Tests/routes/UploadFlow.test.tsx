@@ -1,12 +1,13 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import {
-  MemoryRouter,
-  Route,
-  Routes,
-  useParams,
-} from 'react-router-dom'
-import { fireEvent, render, screen } from '@testing-library/react'
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from '@testing-library/react'
 import UploadFlow from '@src/routes/UploadFlow'
+import ReceiptView from '@src/routes/ReceiptView'
 import { scanReceipt } from '@src/api'
 import { saveReceipt } from '@src/cache'
 import { hashFile } from '@src/cache'
@@ -25,21 +26,13 @@ function mockedScan() {
 
 function flow() {
   return render(
-    <MemoryRouter initialEntries={['/']}>
+    <MemoryRouter initialEntries={['/']} useTransitions={false}>
       <Routes>
         <Route path="/" element={<UploadFlow />} />
-        <Route
-          path="/receipt/:hash"
-          element={<ReceiptProbe />}
-        />
+        <Route path="/receipt/:hash" element={<ReceiptView />} />
       </Routes>
     </MemoryRouter>,
   )
-}
-
-function ReceiptProbe() {
-  const { hash } = useParams()
-  return <p>Receipt {hash}</p>
 }
 
 function uploadFile(view: HTMLElement, file: File) {
@@ -56,14 +49,15 @@ describe('UploadFlow', () => {
     mockedScan().mockReset()
   })
 
-  it('scans a new photo and navigates to its receipt', async () => {
+  it('scans a new photo and reveals its receipt', async () => {
     mockedScan().mockResolvedValue(scannedFixture())
     const file = new File(['bytes'], 'lunch.jpg')
-    const hash = await hashFile(file)
     const view = flow()
     uploadFile(view.container, file)
-    expect(screen.getByText('lunch.jpg')).toBeInTheDocument()
-    expect(await screen.findByText(`Receipt ${hash}`)).toBeInTheDocument()
+    expect(await screen.findByText('Your receipt')).toBeInTheDocument()
+    expect(
+      await screen.findByText('Burger', {}, { timeout: 3000 }),
+    ).toBeInTheDocument()
     expect(mockedScan()).toHaveBeenCalledWith(file)
   })
 
@@ -78,7 +72,9 @@ describe('UploadFlow', () => {
     })
     const view = flow()
     uploadFile(view.container, file)
-    expect(await screen.findByText(`Receipt ${hash}`)).toBeInTheDocument()
+    expect(
+      await screen.findByText('Burger', {}, { timeout: 3000 }),
+    ).toBeInTheDocument()
     expect(mockedScan()).not.toHaveBeenCalled()
   })
 
@@ -86,14 +82,16 @@ describe('UploadFlow', () => {
     mockedScan().mockRejectedValue(new Error('Too blurry.'))
     const view = flow()
     uploadFile(view.container, new File(['bytes'], 'r.jpg'))
-    expect(await screen.findByRole('alert')).toHaveTextContent(
-      'Too blurry.',
-    )
-    expect(
-      screen.getByRole('heading', {
-        name: 'Split your bill in seconds',
-      }),
-    ).toBeInTheDocument()
+    await waitFor(() => {
+      expect(screen.getByRole('alert')).toHaveTextContent(
+        'Too blurry.',
+      )
+      expect(
+        screen.getByRole('heading', {
+          name: 'Split your bill in seconds',
+        }),
+      ).toBeInTheDocument()
+    })
   })
 
   it('falls back to a generic message for odd failures', async () => {

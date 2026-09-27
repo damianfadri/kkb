@@ -56,6 +56,16 @@ describe('ResultScreen', () => {
     expect(screen.getByText('Burger')).toBeInTheDocument()
   })
 
+  it('shows shimmering placeholders while the receipt loads', () => {
+    const view = resultScreen()
+    expect(screen.getByText('Your receipt')).toBeInTheDocument()
+    expect(view.container.querySelectorAll('.skeleton').length)
+      .toBeGreaterThan(0)
+    expect(screen.queryByText('Burger')).not.toBeInTheDocument()
+    expect(view.container.querySelector('.result-screen'))
+      .toHaveAttribute('aria-busy', 'true')
+  })
+
   it('renames the receipt through the title editor', () => {
     seedReceipt()
     const view = resultScreen()
