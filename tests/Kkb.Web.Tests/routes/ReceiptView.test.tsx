@@ -1,12 +1,4 @@
-import { act } from 'react'
-import {
-  afterEach,
-  beforeEach,
-  describe,
-  expect,
-  it,
-  vi,
-} from 'vitest'
+import { beforeEach, describe, expect, it } from 'vitest'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { fireEvent, render, screen } from '@testing-library/react'
 import ReceiptView from '@src/routes/ReceiptView'
@@ -54,10 +46,6 @@ describe('ReceiptView', () => {
     mockViewport(false)
   })
 
-  afterEach(() => {
-    vi.useRealTimers()
-  })
-
   it('hydrates a saved receipt', () => {
     useReceiptStore
       .getState()
@@ -98,8 +86,7 @@ describe('ReceiptView', () => {
     expect(useReceiptStore.getState().receiptHash).toBeNull()
   })
 
-  it('crumples, forgets the cache entry, and goes home', () => {
-    vi.useFakeTimers()
+  it('forgets the cache entry and goes home on delete', () => {
     seedCached('doomed')
     const view = receiptAt('doomed')
     openMenu(view.container)
@@ -107,13 +94,6 @@ describe('ReceiptView', () => {
     fireEvent.click(
       screen.getByRole('button', { name: 'Delete' }),
     )
-    const result = view.container.querySelector(
-      '.result-screen',
-    )
-    expect(result).toHaveClass('crumpling')
-    act(() => {
-      vi.advanceTimersByTime(700)
-    })
     expect(localStorage.getItem('kkb:doomed')).toBeNull()
     expect(screen.getByText('Upload')).toBeInTheDocument()
   })

@@ -1,0 +1,89 @@
+.scan-progress {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  min-height: 96.75px;
+  padding: 6.75px 0;
+}
+
+.scan-progress-icon {
+  width: 63px;
+  height: 63px;
+  flex: none;
+}
+
+.scan-progress-message {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.scan-receipt {
+  stroke: var(--muted);
+  stroke-width: 2;
+}
+
+.scan-row {
+  stroke: var(--border-strong);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.scan-lens {
+  fill: var(--surface);
+  stroke: var(--accent);
+  stroke-width: 2.2;
+}
+
+.scan-handle {
+  stroke: var(--accent);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+}
+
+.scan-magnifier {
+  animation: scan-trace 2.4s linear infinite;
+}
+
+@keyframes scan-trace {
+  0% {
+    transform: translate(18px, 24px);
+  }
+  22% {
+    transform: translate(46px, 24px);
+  }
+  30% {
+    transform: translate(18px, 34px);
+  }
+  52% {
+    transform: translate(46px, 34px);
+  }
+  60% {
+    transform: translate(18px, 44px);
+  }
+  82% {
+    transform: translate(46px, 44px);
+  }
+  100% {
+    transform: translate(18px, 24px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scan-magnifier {
+    animation: none;
+  }
+}
+
+@media (max-width: 800px) {
+  .scan-progress {
+    gap: 13.5px;
+  }
+
+  .scan-progress-icon {
+    width: 54px;
+    height: 54px;
+  }
+}

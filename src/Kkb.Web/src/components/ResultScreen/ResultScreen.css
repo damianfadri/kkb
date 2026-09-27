@@ -6,41 +6,12 @@
   flex: none;
 }
 
-.result-screen.crumpling {
-  animation: crumple 700ms ease-in forwards;
-  transform-origin: center;
-}
-
 .result-footer {
   width: 100%;
   max-width: 967.5px;
   display: flex;
   justify-content: center;
   padding-top: 9px;
-}
-
-@keyframes crumple {
-  0% {
-    transform: none;
-    filter: none;
-    opacity: 1;
-  }
-  25% {
-    transform: rotate(-1.2deg) scale(0.99, 0.96);
-  }
-  50% {
-    transform: rotate(2.5deg) skewY(1.5deg) scaleX(0.85) scaleY(0.92);
-    filter: brightness(0.97) contrast(1.06);
-  }
-  75% {
-    transform: rotate(-4deg) skewX(5deg) scale(0.6) translate(-8%, 6%);
-    filter: brightness(0.82) contrast(1.3);
-  }
-  100% {
-    transform: rotate(6deg) skewX(-4deg) scale(0.14) translate(35%, 45%);
-    filter: contrast(0.6);
-    opacity: 0;
-  }
 }
 
 .result-header {

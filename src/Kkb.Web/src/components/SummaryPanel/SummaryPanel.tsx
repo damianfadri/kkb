@@ -2,13 +2,26 @@ import './SummaryPanel.css'
 import { formatPesos } from '@src/format'
 import { totalForOwner } from '@src/calc'
 import { useReceiptStore } from '@src/store'
+import type { ComputedItem } from '@src/types'
 import Avatar from '@src/components/Avatar/Avatar'
+import ScanProgress from '@src/components/ScanProgress/ScanProgress'
+
+const NO_ITEMS: ComputedItem[] = []
 
 export default function SummaryPanel() {
   const users = useReceiptStore((s) => s.users)
-  const items = useReceiptStore((s) => s.receipt?.items ?? [])
+  const items = useReceiptStore((s) => s.receipt?.items ?? NO_ITEMS)
   const ownerOf = useReceiptStore((s) => s.ownerOf)
   const removeUser = useReceiptStore((s) => s.removeUser)
+  const loading = useReceiptStore((s) => s.receipt === null)
+
+  if (loading) {
+    return (
+      <div className="users card">
+        <ScanProgress />
+      </div>
+    )
+  }
 
   if (users.length === 0) {
     return (

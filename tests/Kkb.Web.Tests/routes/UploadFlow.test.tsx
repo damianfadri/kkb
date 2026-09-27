@@ -1,12 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import {
-  MemoryRouter,
-  Route,
-  Routes,
-  useParams,
-} from 'react-router-dom'
+import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { fireEvent, render, screen } from '@testing-library/react'
 import UploadFlow from '@src/routes/UploadFlow'
+import ReceiptView from '@src/routes/ReceiptView'
 import { scanReceipt } from '@src/api'
 import { saveReceipt } from '@src/cache'
 import { hashFile } from '@src/cache'
@@ -28,18 +24,10 @@ function flow() {
     <MemoryRouter initialEntries={['/']}>
       <Routes>
         <Route path="/" element={<UploadFlow />} />
-        <Route
-          path="/receipt/:hash"
-          element={<ReceiptProbe />}
-        />
+        <Route path="/receipt/:hash" element={<ReceiptView />} />
       </Routes>
     </MemoryRouter>,
   )
-}
-
-function ReceiptProbe() {
-  const { hash } = useParams()
-  return <p>Receipt {hash}</p>
 }
 
 function uploadFile(view: HTMLElement, file: File) {
@@ -56,14 +44,15 @@ describe('UploadFlow', () => {
     mockedScan().mockReset()
   })
 
-  it('scans a new photo and navigates to its receipt', async () => {
+  it('scans a new photo and reveals its receipt', async () => {
     mockedScan().mockResolvedValue(scannedFixture())
     const file = new File(['bytes'], 'lunch.jpg')
-    const hash = await hashFile(file)
     const view = flow()
     uploadFile(view.container, file)
-    expect(screen.getByText('lunch.jpg')).toBeInTheDocument()
-    expect(await screen.findByText(`Receipt ${hash}`)).toBeInTheDocument()
+    expect(await screen.findByText('Your receipt')).toBeInTheDocument()
+    expect(
+      await screen.findByText('Burger', {}, { timeout: 3000 }),
+    ).toBeInTheDocument()
     expect(mockedScan()).toHaveBeenCalledWith(file)
   })
 
@@ -78,7 +67,9 @@ describe('UploadFlow', () => {
     })
     const view = flow()
     uploadFile(view.container, file)
-    expect(await screen.findByText(`Receipt ${hash}`)).toBeInTheDocument()
+    expect(
+      await screen.findByText('Burger', {}, { timeout: 3000 }),
+    ).toBeInTheDocument()
     expect(mockedScan()).not.toHaveBeenCalled()
   })
 
@@ -90,7 +81,7 @@ describe('UploadFlow', () => {
       'Too blurry.',
     )
     expect(
-      screen.getByRole('heading', {
+      await screen.findByRole('heading', {
         name: 'Split your bill in seconds',
       }),
     ).toBeInTheDocument()

@@ -4,6 +4,10 @@
   max-width: 967.5px;
 }
 
+.skeleton-owner {
+  margin: 0 auto;
+}
+
 .table-scroll {
   overflow-x: auto;
 }

@@ -26,13 +26,17 @@ React sources under `src/`.
 - `src/cache.ts` — hashes the receipt image (SHA-256) into a stable receipt id, and stores,
   reads, and deletes cached receipts in `localStorage`.
 - `src/store.ts` — the receipt document in one Zustand store: the computed receipt, the
-  title, the people, and the item-to-owner assignments. Mutations persist to the cache.
+  title, the people, and the item-to-owner assignments. It also runs the scan, so the call
+  survives the navigation that starts it. Mutations persist to the cache.
   Components read from the store instead of drilling props.
+- `src/viewTransition.ts` — wraps a DOM update in `document.startViewTransition` so the
+  dropzone and the receipt panel morph into each other. Falls back to a plain update when
+  the API is missing or `prefers-reduced-motion` is set.
 
 Routing uses React Router. The URL path names the screen: `/` is upload, `/receipt/<id>`
-is a saved receipt. `src/routes/UploadFlow.tsx` runs the upload-to-scan flow and navigates
-to the receipt; `src/routes/ReceiptView.tsx` hydrates the receipt for an id and bails to
-upload when that id is not cached.
+is a saved receipt. `src/routes/UploadFlow.tsx` hashes the file, starts the scan, and
+navigates to the receipt; `src/routes/ReceiptView.tsx` shows the skeleton while the scan
+runs, hydrates a saved receipt, and bails to upload when an id is not cached.
 
 ## Caching and bookmarking
 
@@ -55,22 +59,39 @@ If the id has no saved receipt (cache cleared or different browser), the app fal
 the upload screen. A full `localStorage` is tolerated: the receipt still works, it just is
 not cached for the next visit.
 
-## Three screens
+## Two screens
 
 1. Upload — drag-and-drop area with a clear call to action. Accepts JPG, PNG, WebP, HEIC,
    HEIF.
-2. Processing — animated status that cycles through fake-sounding OCR steps. It is a
-   spinner for however long the Gemini call takes.
-3. Result — a line-item table (amount, VAT share, service charge share, line total) and a
+2. Result — a line-item table (amount, VAT share, service charge share, line total) and a
    summary (item amount total, discount when present, service charge with its rate, bill
    total). Amount, discount, and service charge cells are editable; editing an amount or
    discount recomputes that line's VAT and re-proportions the service charge shares. The
    header shows the
    receipt title, "Untitled Receipt" by default; click the edit icon to rename (capped at 200
    characters). A button returns to upload. An options button (`...`) beside it opens a
-   context menu with Recalculate SC, Recalculate SC w/o Discount, and Delete receipt; choosing delete asks for confirmation, then deletes the
-   saved receipt from `localStorage`, plays a crumple animation, and reveals the upload
-   screen.
+   context menu with Recalculate SC, Recalculate SC w/o Discount, and Delete receipt; choosing delete asks for confirmation, then
+   deletes the saved receipt from `localStorage` and reveals the upload screen.
+
+There is no separate processing screen. Selecting or dropping a photo moves straight to the
+result screen. The dropzone box morphs into the receipt panel through the View Transitions
+API; while the scan runs the panel shows the real layout with shimmering placeholders in
+place of the title and the item rows. The people card carries a small animated receipt and
+magnifying glass that traces its three rows, beside the OCR step messages that cycled on the
+old processing screen. The scan result then crossfades into the real figures. The service
+charge rate shimmers inline in its column header; every other label renders as normal. The
+skeleton holds for at least 500ms, so a cached or fast scan still reads as motion instead of
+a flash. Going back, or deleting, plays the same morph in reverse: the panel shrinks back
+into the dropzone. The browser back and forward buttons run the same morph;
+`src/viewTransition.ts` listens for `popstate`, starts the transition, and resolves it once
+React commits the new location. `main.tsx` sets `useTransitions={false}` on `BrowserRouter`
+so a navigation updates the DOM synchronously inside the transition instead of on a deferred
+schedule. `prefers-reduced-motion` skips the morphs, the tracer, and the shimmer.
+
+The scan runs in the store, not in a component, so it survives the navigation that starts
+it. The receipt id — the SHA-256 of the image — is known before the Gemini call, so the
+browser navigates to `/receipt/<id>` immediately and renders the skeleton there. A failed
+scan transitions back to upload and shows the server's message.
 
 Tooltips are one small overlay that follows the cursor. Hovering the owner column names its
 people, the title shows the full title when it is cut off or the edit hint over the edit

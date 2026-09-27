@@ -23,6 +23,13 @@ describe('SummaryPanel', () => {
     expect(screen.getByText('No one here yet.')).toBeInTheDocument()
   })
 
+  it('shows the scan progress while the receipt loads', () => {
+    render(<SummaryPanel />)
+    expect(screen.getByRole('status')).toHaveTextContent(
+      'Uploading your receipt',
+    )
+  })
+
   it('shows one chip per person with their total', () => {
     const computed = seedReceipt()
     const state = useReceiptStore.getState()
