@@ -27,8 +27,14 @@
     />
   </Target>
 
-  <Target Name="BuildSpa" BeforeTargets="Build">
-    <Exec Command="npm run build" WorkingDirectory="$(MSBuildProjectDirectory)" />
+  <Target Name="BuildSpa"
+          BeforeTargets="Build"
+          DependsOnTargets="GetBuildVersion">
+    <Exec
+      Command="npm run build"
+      WorkingDirectory="$(MSBuildProjectDirectory)"
+      EnvironmentVariables="VITE_APP_VERSION=$(BuildVersionSimple)"
+    />
   </Target>
 
 </Project>

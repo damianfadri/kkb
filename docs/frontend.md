@@ -28,11 +28,15 @@ React sources under `src/`.
 - `src/store.ts` — the receipt document in one Zustand store: the computed receipt, the
   title, the people, and the item-to-owner assignments. Mutations persist to the cache.
   Components read from the store instead of drilling props.
+- `src/version.ts` — the app version, read from `VITE_APP_VERSION`, which the .NET build
+  sets. A bare `npm run dev` or `npm test` falls back to `0.0.0-dev`. See
+  [versioning.md](versioning.md).
 
 Routing uses React Router. The URL path names the screen: `/` is upload, `/receipt/<id>`
 is a saved receipt. `src/routes/UploadFlow.tsx` runs the upload-to-scan flow and navigates
 to the receipt; `src/routes/ReceiptView.tsx` hydrates the receipt for an id and bails to
-upload when that id is not cached.
+upload when that id is not cached. `App` renders a shared `Footer` on every screen; it
+reads `APP_VERSION` and shows `Generated using KKB <version>`.
 
 ## Caching and bookmarking
 

@@ -3,6 +3,7 @@ import { MemoryRouter } from 'react-router-dom'
 import { render, screen } from '@testing-library/react'
 import App from '@src/App'
 import { useReceiptStore } from '@src/store'
+import { APP_VERSION } from '@src/version'
 import {
   computedFixture,
   mockViewport,
@@ -30,6 +31,9 @@ describe('App', () => {
         name: 'Split your bill in seconds',
       }),
     ).toBeInTheDocument()
+    expect(
+      screen.getByText(`Generated using KKB ${APP_VERSION}`),
+    ).toBeInTheDocument()
   })
 
   it('opens a saved receipt at its id', () => {
@@ -38,6 +42,9 @@ describe('App', () => {
       .acceptResult('bookmarked', computedFixture())
     appAt('/receipt/bookmarked')
     expect(screen.getByText('Your receipt')).toBeInTheDocument()
+    expect(
+      screen.getByText(`Generated using KKB ${APP_VERSION}`),
+    ).toBeInTheDocument()
   })
 
   it('redirects unknown paths to upload', async () => {
