@@ -6,7 +6,9 @@ happens here.
 
 The vitest suite lives at `tests/Kkb.Web.Tests` in the repo root, next to the xunit project
 `tests/Kkb.Api.Tests`; a wrapper `Kkb.Web.Tests.csproj` puts it in the solution. It runs from the
-web app folder with `npm test`. Imports reaching across folders use the
+web app folder with `npm test`. npm installs into a single hoisted `node_modules` at the repo
+root (workspace root `package.json`), so both the web app and the test suite resolve
+dependencies from it. Imports reaching across folders use the
 `@src` alias for `src/`; sibling imports stay relative.
 
 ## Layout

@@ -20,8 +20,11 @@
 
   <Target Name="RestoreSpaPackages"
           BeforeTargets="Restore;CollectPackageReferences;BuildSpa"
-           Condition="!Exists('$(MSBuildProjectDirectory)/node_modules')">
-    <Exec Command="npm ci" WorkingDirectory="$(MSBuildProjectDirectory)" />
+           Condition="!Exists('$(MSBuildProjectDirectory)/../../node_modules')">
+    <Exec
+      Command="npm ci"
+      WorkingDirectory="$(MSBuildProjectDirectory)\..\.."
+    />
   </Target>
 
   <Target Name="BuildSpa" BeforeTargets="Build">
