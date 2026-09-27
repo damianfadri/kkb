@@ -293,6 +293,32 @@ describe('ReceiptPanel', () => {
     expect(showTip).toHaveBeenCalledOnce()
   })
 
+  it('lists every owner name in the hover tip', () => {
+    const computed = seedReceipt()
+    const state = useReceiptStore.getState()
+    const ana = state.addUser('Ana')
+    const bo = state.addUser('Bo')
+    if (!ana || !bo) {
+      throw new Error('Expected users.')
+    }
+    state.ensureAssignment(computed.items[0].id, ana.id)
+    state.ensureAssignment(computed.items[0].id, bo.id)
+    const showTip = vi.fn()
+    const view = render(
+      <ReceiptPanel
+        showTip={showTip}
+        moveTip={vi.fn()}
+        hideTip={vi.fn()}
+      />,
+    )
+    const owner = view.container.querySelector(
+      'tbody .col-owner',
+    ) as HTMLElement
+    fireEvent.mouseEnter(owner)
+    expect(showTip).toHaveBeenCalledOnce()
+    expect(showTip.mock.calls[0][1]).toBe('Ana, Bo')
+  })
+
   it('closes the picker on a second avatar click', () => {
     seedReceipt()
     panel()
