@@ -3,11 +3,11 @@ using Kkb.Domain;
 
 namespace Kkb.Application.Commands;
 
-public sealed class ScanReceiptCommandHandler(IScanner scanner)
-    : ICommandHandler<ScanReceiptCommand, ScannedReceipt>
+public sealed class ScanReceiptCommandHandler(IReceiptScanner scanner)
+    : ICommandHandler<ScanReceiptCommand, Receipt>
 {
-    public Task<ScannedReceipt> HandleAsync(
+    public Task<Receipt> HandleAsync(
         ScanReceiptCommand command,
         CancellationToken cancellationToken) =>
-        scanner.ScanAsync(command.Image, command.ContentType, cancellationToken);
+        scanner.ScanAsync(command.Image, cancellationToken);
 }

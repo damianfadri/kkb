@@ -1,5 +1,5 @@
-using Kkb.Domain;
+using Kkb.Application.Abstractions;
 
 namespace Kkb.Application.Commands;
 
-public sealed record ScanReceiptCommand(Stream Image, string ContentType);
+public sealed record ScanReceiptCommand(Image Image);

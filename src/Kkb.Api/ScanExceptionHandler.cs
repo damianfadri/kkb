@@ -1,3 +1,4 @@
+using Kkb.Application.Abstractions;
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
 
@@ -10,21 +11,41 @@ public sealed class ScanExceptionHandler : IExceptionHandler
         Exception exception,
         CancellationToken cancellationToken)
     {
-        var isScanFailure = exception is InvalidOperationException;
-        var status = isScanFailure
-            ? StatusCodes.Status502BadGateway
-            : StatusCodes.Status500InternalServerError;
+        if (exception is ScanFailedException scanFailure)
+        {
+            await WriteAsync(
+                context,
+                StatusCodes.Status502BadGateway,
+                "Gemini scan failed",
+                scanFailure.Message,
+                cancellationToken);
+            return true;
+        }
 
+        await WriteAsync(
+            context,
+            StatusCodes.Status500InternalServerError,
+            "Unexpected server error",
+            exception.Message,
+            cancellationToken);
+        return true;
+    }
+
+    private async Task WriteAsync(
+        HttpContext context,
+        int status,
+        string title,
+        string detail,
+        CancellationToken cancellationToken)
+    {
         context.Response.StatusCode = status;
         await context.Response.WriteAsJsonAsync(
             new ProblemDetails
             {
                 Status = status,
-                Title = isScanFailure ? "Gemini scan failed" : "Unexpected server error",
-                Detail = exception.Message,
+                Title = title,
+                Detail = detail,
             },
             cancellationToken);
-
-        return true;
     }
 }

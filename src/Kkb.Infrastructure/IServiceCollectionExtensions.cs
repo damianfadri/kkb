@@ -5,15 +5,16 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace Kkb.Infrastructure;
 
-public static class DependencyInjection
+public static class IServiceCollectionExtensions
 {
     public static IServiceCollection AddInfrastructure(
         this IServiceCollection services,
         IConfiguration configuration)
     {
-        services.Configure<GeminiOptions>(configuration.GetSection(GeminiOptions.SectionName));
-        services.AddHttpClient<GeminiClient>();
-        services.AddTransient<IScanner, ResizingScanner>();
+        services.Configure<GeminiOptions>(
+            configuration.GetSection(GeminiOptions.SectionName));
+        services.AddHttpClient<IReceiptScanner, GeminiScanner>();
+        services.Decorate<IReceiptScanner, ReceiptImageDownscaler>();
         return services;
     }
 }
