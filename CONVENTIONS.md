@@ -33,6 +33,16 @@ No tuples.
 Use a named record instead.
 Names carry meaning. Positions do not.
 
+### Async
+
+Prefer async await over observables.
+Use tasks in C#. Use promises in TypeScript.
+
+### Errors
+
+No empty catch.
+Log the error or let it propagate.
+
 ## C#
 
 ### Static
@@ -67,8 +77,49 @@ Pass it through to every awaited call that takes one.
 
 ## TypeScript
 
-No frontend-only rules yet.
-Common rules apply.
+### Imports
+
+Use `import type` for type-only imports.
+Do not mix type and value imports in one statement.
+
+### Functions
+
+Prefer small named functions over nested clutter.
+Keep arithmetic pure.
+Split lines when they go beyond 80 characters.
+
+### TSX
+
+One component per folder.
+Name the folder after the component.
+Put the component at `components/<Name>/<Name>.tsx`.
+Put styles at `components/<Name>/<Name>.css`.
+Import the CSS from the component file.
+Import components by full path. No barrels.
+
+Define props as `interface <Name>Props` above the component.
+Do not export the props interface.
+Export the component as `export default function <Name>`.
+Destructure props in the parameter list.
+Put the main component first. Put helpers below.
+Keep helpers unexported. Keep them small and named.
+
+Export shared hooks as `export function useName`.
+Keep a hook in the file that owns it.
+Subscribe to the store per field with `useReceiptStore((s) => s.field)`.
+Do not select the whole store.
+Subscribe directly. Do not drill document state through props.
+Callback props like `onClose` stay allowed.
+
+Components render. They never compute business totals.
+Put arithmetic in `calc.ts`. Put display strings in `format.ts`.
+
+No ternary in TSX. The Common ban applies.
+Use early returns for alternate UI.
+Use `&&` for optional blocks.
+Build className from an array with `filter(Boolean).join(' ')`.
+Use `?.` and `??` for fallbacks.
+Hoist conditional props above the return with `if`.
 
 ## Existing code
 

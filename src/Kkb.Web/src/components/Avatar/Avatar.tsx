@@ -1,4 +1,5 @@
 import type { CSSProperties, MouseEvent } from 'react'
+import { formatInitials } from '../../format'
 import './Avatar.css'
 
 interface AvatarProps {
@@ -8,15 +9,6 @@ interface AvatarProps {
   empty?: boolean
   onClick?: (event: MouseEvent<HTMLButtonElement>) => void
 }
-
-const initialsOf = (name: string): string =>
-  name
-    .trim()
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((word) => word[0].toUpperCase())
-    .join('') || '?'
 
 export default function Avatar({
   name,
@@ -32,7 +24,7 @@ export default function Avatar({
     return (
       <span className={className} style={style}>
         <span className="avatar-ring">
-          <span className="avatar-circle">{empty ? '+' : initialsOf(name)}</span>
+          <span className="avatar-circle">{empty ? '+' : formatInitials(name)}</span>
         </span>
       </span>
     )
@@ -47,7 +39,7 @@ export default function Avatar({
       style={style}
     >
       <span className="avatar-ring">
-        <span className="avatar-circle">{empty ? '+' : initialsOf(name)}</span>
+        <span className="avatar-circle">{empty ? '+' : formatInitials(name)}</span>
       </span>
     </button>
   )

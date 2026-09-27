@@ -1,25 +1,31 @@
 import { useEffect, useRef, useState } from 'react'
-import type { ReactNode } from 'react'
+import type { MouseEvent, ReactNode } from 'react'
 import './ReceiptPanel.css'
 import type { ComputedItem, User } from '../../types'
+import { totalDiscount } from '../../calc'
 import { formatPesos, formatServiceChargeHeader } from '../../format'
 import { useReceiptStore } from '../../store'
 import AvatarBundle from '../AvatarBundle/AvatarBundle'
-import { useIsMobile } from '../BottomSheet/BottomSheet'
+import { useIsMobile } from '../../hooks/useIsMobile'
 import EditableText from '../EditableText/EditableText'
 import UserPicker from '../UserPicker/UserPicker'
 
 interface ReceiptPanelProps {
-  showTip: (event: React.MouseEvent<HTMLElement>, content: ReactNode) => void
-  moveTip: (event: React.MouseEvent<HTMLElement>) => void
+  showTip: (event: MouseEvent<HTMLElement>, content: ReactNode) => void
+  moveTip: (event: MouseEvent<HTMLElement>) => void
   hideTip: () => void
 }
 
-const tooltipRows = (rows: Array<[string, number]>): ReactNode =>
-  rows.map(([label, value]) => (
-    <span key={label} className="tooltip-row">
-      <span className="tooltip-label">{label}:</span>
-      <span className="tooltip-value">{formatPesos(value)}</span>
+interface TooltipRow {
+  label: string
+  value: number
+}
+
+const tooltipRows = (rows: TooltipRow[]): ReactNode =>
+  rows.map((row) => (
+    <span key={row.label} className="tooltip-row">
+      <span className="tooltip-label">{row.label}:</span>
+      <span className="tooltip-value">{formatPesos(row.value)}</span>
     </span>
   ))
 
@@ -61,20 +67,19 @@ export default function ReceiptPanel({ showTip, moveTip, hideTip }: ReceiptPanel
       .filter((u): u is User => u !== null)
 
   const hasDiscount = items.some((item) => item.discount !== 0)
-  const totalDiscount = items.reduce((sum, item) => sum + item.discount, 0)
 
-  const totalTip = (item: ComputedItem): Array<[string, number]> => [
-    ['Amount', item.amount],
-    ...(hasDiscount ? [['Discount', -item.discount] as [string, number]] : []),
-    ['Service charge', item.serviceCharge],
-    ['Total', item.total],
+  const totalTip = (item: ComputedItem): TooltipRow[] => [
+    { label: 'Amount', value: item.amount },
+    ...(hasDiscount ? [{ label: 'Discount', value: -item.discount }] : []),
+    { label: 'Service charge', value: item.serviceCharge },
+    { label: 'Total', value: item.total },
   ]
 
-  const grandTip = (): Array<[string, number]> => [
-    ['Amount', grossTotal],
-    ...(hasDiscount ? [['Discount', -totalDiscount] as [string, number]] : []),
-    ['Service charge', serviceCharge],
-    ['Total', total],
+  const grandTip = (): TooltipRow[] => [
+    { label: 'Amount', value: grossTotal },
+    ...(hasDiscount ? [{ label: 'Discount', value: -totalDiscount(items) }] : []),
+    { label: 'Service charge', value: serviceCharge },
+    { label: 'Total', value: total },
   ]
 
   const commitCellEdit = (
@@ -93,7 +98,7 @@ export default function ReceiptPanel({ showTip, moveTip, hideTip }: ReceiptPanel
     setPickerPos(null)
   }
 
-  const togglePicker = (itemId: string, event: React.MouseEvent) => {
+  const togglePicker = (itemId: string, event: MouseEvent) => {
     event.stopPropagation()
     if (pickerItem === itemId) {
       closePicker()
@@ -115,7 +120,7 @@ export default function ReceiptPanel({ showTip, moveTip, hideTip }: ReceiptPanel
   }
 
   const showOwnersTip = (
-    event: React.MouseEvent<HTMLElement>,
+    event: MouseEvent<HTMLElement>,
     owners: User[],
   ) => {
     if (!mobile && owners.length > 0) {
@@ -124,7 +129,7 @@ export default function ReceiptPanel({ showTip, moveTip, hideTip }: ReceiptPanel
   }
 
   const showItemTip = (
-    event: React.MouseEvent<HTMLElement>,
+    event: MouseEvent<HTMLElement>,
     item: ComputedItem,
   ) => {
     if (mobile || isCompact) {
@@ -132,7 +137,7 @@ export default function ReceiptPanel({ showTip, moveTip, hideTip }: ReceiptPanel
     }
   }
 
-  const showGrandTip = (event: React.MouseEvent<HTMLElement>) => {
+  const showGrandTip = (event: MouseEvent<HTMLElement>) => {
     if (mobile || isCompact) {
       showTip(event, tooltipRows(grandTip()))
     }
@@ -219,7 +224,7 @@ export default function ReceiptPanel({ showTip, moveTip, hideTip }: ReceiptPanel
                 <td className="col-item" />
                 <td className="col-num col-amount">{formatPesos(grossTotal)}</td>
                 {hasDiscount && (
-                  <td className="col-num col-discount">{formatPesos(totalDiscount)}</td>
+                  <td className="col-num col-discount">{formatPesos(totalDiscount(items))}</td>
                 )}
                 <td className="col-num col-service">{formatPesos(serviceCharge)}</td>
                 <td

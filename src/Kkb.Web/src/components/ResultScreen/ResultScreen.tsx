@@ -1,9 +1,10 @@
 import { useState, useRef } from 'react'
+import type { MouseEvent } from 'react'
 import './ResultScreen.css'
 import { DEFAULT_RECEIPT_TITLE, TITLE_MAX_LENGTH } from '../../constants'
 import { useReceiptStore } from '../../store'
 import Button from '../Button/Button'
-import { useIsMobile } from '../BottomSheet/BottomSheet'
+import { useIsMobile } from '../../hooks/useIsMobile'
 import ContextMenu from '../ContextMenu/ContextMenu'
 import DeleteModal from '../DeleteModal/DeleteModal'
 import EditableText from '../EditableText/EditableText'
@@ -38,7 +39,7 @@ export default function ResultScreen({ onReset, onDelete }: ResultScreenProps) {
     return el !== null && el.scrollWidth > el.clientWidth
   }
 
-  const showTitleTip = (event: React.MouseEvent<HTMLElement>) => {
+  const showTitleTip = (event: MouseEvent<HTMLElement>) => {
     if (titleTruncated()) {
       showTip(event, <span className="tooltip-title">{title}</span>)
     }
@@ -54,7 +55,7 @@ export default function ResultScreen({ onReset, onDelete }: ResultScreenProps) {
     setMenuPos(null)
   }
 
-  const toggleMenu = (event: React.MouseEvent) => {
+  const toggleMenu = (event: MouseEvent) => {
     event.stopPropagation()
     if (menuOpen) {
       closeMenu()
