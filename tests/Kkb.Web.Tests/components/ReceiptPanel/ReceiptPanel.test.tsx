@@ -35,6 +35,39 @@ describe('ReceiptPanel', () => {
     expect(screen.getByText('250.00')).toBeInTheDocument()
   })
 
+  it('renders the values the receipt provides', () => {
+    const computed = seedReceipt()
+    const view = panel()
+    const header = Array.from(
+      view.container.querySelectorAll('thead th'),
+    ).map((cell) => cell.textContent ?? '')
+    expect(header).toEqual([
+      'Owner',
+      'Item',
+      'Amount',
+      'SC (8%)',
+      'Total',
+    ])
+    const rows = Array.from(
+      view.container.querySelectorAll('tbody .item-row'),
+    )
+    expect(rows).toHaveLength(computed.items.length)
+    const cells = rows.map((row) =>
+      Array.from(row.querySelectorAll('td')).map(
+        (cell) => cell.textContent ?? '',
+      ),
+    )
+    expect(cells).toEqual([
+      ['+', 'Burger', '250.00', '19.44', '269.44'],
+      ['+', 'Fries', '100.00', '7.78', '107.78'],
+      ['+', 'Fries', '100.00', '7.78', '107.78'],
+    ])
+    const foot = Array.from(
+      view.container.querySelectorAll('tfoot td'),
+    ).map((cell) => cell.textContent ?? '')
+    expect(foot).toEqual(['', '', '450.00', '35.00', '485.00'])
+  })
+
   it('heads the charge column with the floored rate', () => {
     seedReceipt()
     panel()
