@@ -14,7 +14,7 @@ in [docs/](docs/README.md). Read it before changing what the app computes.
 [docs/backend.md](docs/backend.md) — the API, the CQRS layout, endpoints, config.
 [docs/billing.md](docs/billing.md) — VAT-inclusive prices, service charge, rate derivation.
 [docs/apportionment.md](docs/apportionment.md) — getting VAT and service charge onto each line.
-[docs/versioning.md](docs/versioning.md) — the four-part version and how to bump it.
+[docs/versioning.md](docs/versioning.md) — how the version is derived and when to bump it.
 [docs/tasks/](docs/tasks/) — open tasks, including a free line's service charge share.
 
 Keep them current. A change to business rules or calculation lands in `docs/`, not here
