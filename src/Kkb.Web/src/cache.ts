@@ -33,15 +33,16 @@ export function saveReceipt(
       `${PREFIX}${hash}`,
       JSON.stringify({ ...data, version: CACHE_VERSION }),
     )
-  } catch {
-    // quota exceeded — degrade silently
+  } catch (err) {
+    console.warn('Receipt cache save failed', err)
   }
 }
 
 export function deleteReceipt(hash: string): void {
   try {
     localStorage.removeItem(`${PREFIX}${hash}`)
-  } catch {
+  } catch (err) {
+    console.warn('Receipt cache delete failed', err)
   }
 }
 
@@ -61,7 +62,8 @@ export function loadReceipt(hash: string): CachedReceipt | null {
       return parsed as CachedReceipt
     }
     return null
-  } catch {
+  } catch (err) {
+    console.warn('Receipt cache load failed', err)
     return null
   }
 }

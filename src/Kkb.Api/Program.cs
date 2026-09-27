@@ -87,7 +87,7 @@ if (spaRoot is not null)
 
     app.UseDefaultFiles(new DefaultFilesOptions { FileProvider = provider });
     app.UseStaticFiles(new StaticFileOptions { FileProvider = provider });
-    app.MapFallback(async context =>
+    app.MapFallback(async (HttpContext context, CancellationToken cancellationToken) =>
     {
         if (context.Request.Path.StartsWithSegments("/api"))
         {
@@ -96,7 +96,7 @@ if (spaRoot is not null)
         }
 
         context.Response.ContentType = "text/html";
-        await context.Response.SendFileAsync(indexFile);
+        await context.Response.SendFileAsync(indexFile, cancellationToken);
     });
 }
 

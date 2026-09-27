@@ -1,4 +1,5 @@
-import { useRef, useState, type ChangeEvent, type DragEvent } from 'react'
+import { useRef, useState } from 'react'
+import type { ChangeEvent, DragEvent } from 'react'
 import Button from '@src/components/Button/Button'
 import './FilePicker.css'
 

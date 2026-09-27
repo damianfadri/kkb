@@ -19,8 +19,8 @@ async function readableError(response: Response): Promise<string> {
     if (typeof body?.detail === 'string' && body.detail) {
       return body.detail
     }
-  } catch {
-    // not a JSON body
+  } catch (err) {
+    console.warn('Scan error body unreadable', err)
   }
   return `The server could not scan this receipt (${response.status}).`
 }

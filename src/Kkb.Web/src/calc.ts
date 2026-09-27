@@ -312,6 +312,10 @@ export function recalculateServiceCharge(
   return finalize(receipt.serviceCharge, computed, rate)
 }
 
+export function totalDiscount(items: ComputedItem[]): number {
+  return items.reduce((sum, item) => sum + item.discount, 0)
+}
+
 export function totalForOwner(
   items: ComputedItem[],
   ownerOf: Record<string, string[]>,

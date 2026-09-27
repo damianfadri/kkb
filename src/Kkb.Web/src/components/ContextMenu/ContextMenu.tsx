@@ -1,8 +1,7 @@
 import { useEffect, useRef } from 'react'
 import type { CSSProperties, ReactNode } from 'react'
-import BottomSheet, {
-  useIsMobile,
-} from '@src/components/BottomSheet/BottomSheet'
+import BottomSheet from '@src/components/BottomSheet/BottomSheet'
+import { useIsMobile } from '@src/hooks/useIsMobile'
 import './ContextMenu.css'
 
 interface ContextMenuProps {

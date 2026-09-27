@@ -5,7 +5,8 @@ import {
   renderHook,
   screen,
 } from '@testing-library/react'
-import BottomSheet, { useIsMobile } from '@src/components/BottomSheet/BottomSheet'
+import BottomSheet from '@src/components/BottomSheet/BottomSheet'
+import { useIsMobile } from '@src/hooks/useIsMobile'
 import { mockViewport } from '../../utils'
 
 function sheetLabel(label = 'Options') {

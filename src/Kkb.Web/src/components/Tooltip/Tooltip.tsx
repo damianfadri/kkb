@@ -1,14 +1,13 @@
 import { useEffect, useRef, useState } from 'react'
-import type { ReactNode, RefObject } from 'react'
-import BottomSheet, {
-  useIsMobile,
-} from '@src/components/BottomSheet/BottomSheet'
+import type { MouseEvent, ReactNode, RefObject } from 'react'
+import BottomSheet from '@src/components/BottomSheet/BottomSheet'
+import { useIsMobile } from '@src/hooks/useIsMobile'
 import './Tooltip.css'
 
 interface UseTooltipResult {
   element: ReactNode
-  showTip: (event: React.MouseEvent<HTMLElement>, content: ReactNode) => void
-  moveTip: (event: React.MouseEvent<HTMLElement>) => void
+  showTip: (event: MouseEvent<HTMLElement>, content: ReactNode) => void
+  moveTip: (event: MouseEvent<HTMLElement>) => void
   hideTip: () => void
 }
 
@@ -29,7 +28,7 @@ export function useTooltip(screen: RefObject<HTMLElement | null>): UseTooltipRes
     }
   }, [content, dims])
 
-  const moveTip = (event: React.MouseEvent<HTMLElement>) => {
+  const moveTip = (event: MouseEvent<HTMLElement>) => {
     if (mobile) return
     const anchor = screen.current
     if (!anchor) return
@@ -44,7 +43,7 @@ export function useTooltip(screen: RefObject<HTMLElement | null>): UseTooltipRes
     setBelow(y < height + 10)
   }
 
-  const showTip = (event: React.MouseEvent<HTMLElement>, tip: ReactNode) => {
+  const showTip = (event: MouseEvent<HTMLElement>, tip: ReactNode) => {
     setContent(tip)
     moveTip(event)
   }

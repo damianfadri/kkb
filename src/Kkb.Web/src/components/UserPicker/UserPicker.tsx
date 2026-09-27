@@ -1,8 +1,9 @@
 import { useState } from 'react'
 import type { FormEvent } from 'react'
 import type { User } from '@src/types'
+import { formatTitleCase } from '@src/format'
 import Avatar from '@src/components/Avatar/Avatar'
-import { useIsMobile } from '@src/components/BottomSheet/BottomSheet'
+import { useIsMobile } from '@src/hooks/useIsMobile'
 import ContextMenu from '@src/components/ContextMenu/ContextMenu'
 import './UserPicker.css'
 
@@ -15,13 +16,6 @@ interface UserPickerProps {
   onAdd: (name: string) => void
   onClose: () => void
 }
-
-const titleCase = (text: string): string =>
-  text
-    .toLowerCase()
-    .split(/\s+/)
-    .map((word) => (word.length > 0 ? word[0].toUpperCase() + word.slice(1) : word))
-    .join(' ')
 
 export default function UserPicker({
   position,
@@ -70,7 +64,7 @@ export default function UserPicker({
           value={draft}
           maxLength={12}
           placeholder="Search or add a name"
-          onChange={(event) => setDraft(titleCase(event.target.value))}
+          onChange={(event) => setDraft(formatTitleCase(event.target.value))}
           onKeyDown={(event) => {
             if (event.key === 'Escape') onClose()
           }}
