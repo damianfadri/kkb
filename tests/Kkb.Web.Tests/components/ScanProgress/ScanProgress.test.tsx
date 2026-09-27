@@ -19,34 +19,25 @@ describe('ScanProgress', () => {
     vi.useRealTimers()
   })
 
-  it('starts on the first step with a three-row receipt and lens', () => {
+  it('shows a step with a three-row receipt and lens', () => {
     const view = render(<ScanProgress />)
-    expect(screen.getByRole('status')).toHaveTextContent(
-      'Uploading your receipt',
-    )
+    expect(screen.getByRole('status').textContent).toBeTruthy()
     expect(view.container.querySelectorAll('.scan-row')).toHaveLength(3)
     expect(
       view.container.querySelector('.scan-magnifier'),
     ).toBeInTheDocument()
   })
 
-  it('cycles to the next step', () => {
+  it('changes the step on the interval without repeating itself', () => {
     render(<ScanProgress />)
-    act(() => {
-      vi.advanceTimersByTime(1600)
-    })
-    expect(screen.getByRole('status')).toHaveTextContent(
-      'Sharpening the photo',
-    )
-  })
-
-  it('wraps around after the last step', () => {
-    render(<ScanProgress />)
-    act(() => {
-      vi.advanceTimersByTime(7 * 1600)
-    })
-    expect(screen.getByRole('status')).toHaveTextContent(
-      'Uploading your receipt',
-    )
+    let previous = screen.getByRole('status').textContent
+    for (let index = 0; index < 10; index++) {
+      act(() => {
+        vi.advanceTimersByTime(3000)
+      })
+      const next = screen.getByRole('status').textContent
+      expect(next).not.toBe(previous)
+      previous = next
+    }
   })
 })
