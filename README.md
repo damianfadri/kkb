@@ -2,10 +2,9 @@
 
 ## Overview
 
-KKB splits a restaurant bill. Upload a receipt photo; the API forwards it to
-Gemini, and the app explodes the returned line items into one row per unit,
-derives VAT and each line's share of the service charge, and totals what each
-person owes. All arithmetic runs in the browser.
+In the Philippines, restaurants add a service charge that is added to the bill as one big total. This makes splitting the bill tricky when you have to figure out everyone's cut of that extra cost.
+
+KKB, or "kanya-kanyang bayad" (lit. dutch treat) solves this by letting you upload a receipt to instantly compute exactly what each person owes. 
 
 ## Prerequisites
 
@@ -54,12 +53,6 @@ person owes. All arithmetic runs in the browser.
    Or, from `src/Kkb.Web`, run `npm run dev`. Open http://localhost:5173. Vite
    proxies `/api` to the API, so no CORS is needed.
 
-Other commands:
-
-```powershell
-dotnet build Kkb.slnx   # build the API and the SPA
-npm test                # run the SPA suite, from src/Kkb.Web
-```
 
 ## Usage
 
@@ -68,9 +61,7 @@ npm test                # run the SPA suite, from src/Kkb.Web
 
    ![The upload screen](docs/images/upload.png)
 
-2. Wait while Gemini reads the photo. The drop area morphs into the receipt
-   panel, which shows the scan progress and placeholder rows until the scan
-   lands.
+2. Wait while Gemini reads the photo.
 
    ![The processing screen](docs/images/processing.png)
 
@@ -84,28 +75,3 @@ npm test                # run the SPA suite, from src/Kkb.Web
    than one person, and its total splits between them.
 
    ![The owner picker](docs/images/owner-picker.png)
-
-5. Edit a cell to correct the scan. The amount, discount, and service charge
-   cells are editable, and an edit recomputes the row.
-
-6. Open the "..." menu to recalculate the service charge or to delete the
-   receipt and its saved copy.
-
-7. The result URL contains the receipt id, so it is bookmarkable. Reopening it
-   loads the saved copy and skips the scan.
-
-## Editor
-
-`.editorconfig` follows dotnet/runtime's, with two deltas noted at
-its top. `dotnet format` enforces it.
-
-VS Code format on save is per-dev (`.vscode/` is gitignored).
-Add to your user `settings.json`:
-
-    "[csharp]": {
-        "editor.defaultFormatter": "ms-dotnettools.csharp",
-        "editor.formatOnSave": true
-    },
-    "editor.codeActionsOnSave": {
-        "source.organizeImports": "explicit"
-    }
