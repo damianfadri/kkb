@@ -32,7 +32,7 @@ describe('App', () => {
       }),
     ).toBeInTheDocument()
     expect(
-      screen.getByText(`Generated using KKB ${APP_VERSION}`),
+      screen.getByText(`kkb ${APP_VERSION}`),
     ).toBeInTheDocument()
   })
 
@@ -43,7 +43,7 @@ describe('App', () => {
     appAt('/receipt/bookmarked')
     expect(screen.getByText('Your receipt')).toBeInTheDocument()
     expect(
-      screen.getByText(`Generated using KKB ${APP_VERSION}`),
+      screen.getByText(`kkb ${APP_VERSION}`),
     ).toBeInTheDocument()
   })
 

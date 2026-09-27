@@ -7,7 +7,7 @@ describe('Footer', () => {
   it('credits the app version', () => {
     render(<Footer />)
     expect(
-      screen.getByText(`Generated using KKB ${APP_VERSION}`),
+      screen.getByText(`kkb ${APP_VERSION}`),
     ).toBeInTheDocument()
   })
 })

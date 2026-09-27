@@ -29,7 +29,7 @@ once from git. The .NET build stamps it into `Kkb.Api` and passes it to the Vite
   reads the assembly's informational version and drops any prerelease or commit metadata.
 - SPA: `src/version.ts` reads `import.meta.env.VITE_APP_VERSION`, falling back to
   `0.0.0-dev` when the backend does not set it, as in a bare `npm run dev` or `npm test`.
-  `Footer` shows `Generated using KKB <version>` on every screen.
+  `Footer` shows `kkb <version>` on every screen.
 
 CI must clone full history (`fetch-depth: 0`) so NBGV can count commits. Both workflows set
 it.

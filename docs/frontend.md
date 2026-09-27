@@ -41,7 +41,7 @@ is a saved receipt. `src/routes/UploadFlow.tsx` hashes the file, starts the scan
 navigates to the receipt; `src/routes/ReceiptView.tsx` shows the skeleton while the scan
 runs, hydrates a saved receipt, and bails to upload when an id is not cached. `App`
 renders a shared `Footer` on every screen; it reads `APP_VERSION` and shows
-`Generated using KKB <version>`.
+`kkb <version>`.
 
 ## Caching and bookmarking
 

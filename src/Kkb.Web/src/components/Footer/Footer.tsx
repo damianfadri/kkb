@@ -3,6 +3,6 @@ import './Footer.css'
 
 export default function Footer() {
   return (
-    <footer className="app-footer">Generated using KKB {APP_VERSION}</footer>
+    <footer className="app-footer">kkb {APP_VERSION}</footer>
   )
 }
