@@ -6,4 +6,10 @@
     <Project Path="src/Kkb.Infrastructure/Kkb.Infrastructure.csproj" />
     <Project Path="src/Kkb.Web/Kkb.Web.csproj" />
   </Folder>
+  <Folder Name="/Solution Files/">
+    <File Path=".editorconfig" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Kkb.Tests/Kkb.Tests.csproj" />
+  </Folder>
 </Solution>

@@ -13,8 +13,8 @@ public static class IServiceCollectionExtensions
     {
         services.Configure<GeminiOptions>(
             configuration.GetSection(GeminiOptions.SectionName));
-        services.AddHttpClient<GeminiClient>();
-        services.AddTransient<IScanner, ResizingScanner>();
+        services.AddHttpClient<IReceiptScanner, GeminiScanner>();
+        services.Decorate<IReceiptScanner, ReceiptImageDownscaler>();
         return services;
     }
 }

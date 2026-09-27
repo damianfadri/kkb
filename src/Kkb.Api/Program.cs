@@ -1,11 +1,9 @@
-using System.IO;
+using System.Threading.RateLimiting;
 using Kkb.Api;
 using Kkb.Api.Endpoints;
 using Kkb.Application;
 using Kkb.Infrastructure;
-using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.Extensions.FileProviders;
-using System.Threading.RateLimiting;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -13,7 +11,7 @@ builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<ScanExceptionHandler>();
 builder.Services.AddApplication();
 builder.Services.AddInfrastructure(builder.Configuration);
-builder.Services.AddScoped<ScanEndpoint>();
+builder.Services.AddScoped<ScanReceiptEndpoint>();
 
 var rateLimit = builder.Configuration
     .GetSection(RateLimitSettings.SectionName)
@@ -73,10 +71,10 @@ else if (File.Exists(Path.Combine(devDist, "index.html")))
 }
 
 app.MapPost(
-    ScanEndpoint.Route,
+    ScanReceiptEndpoint.Route,
     (
         IFormFile file,
-        ScanEndpoint endpoint,
+        ScanReceiptEndpoint endpoint,
         CancellationToken cancellationToken) =>
         endpoint.HandleAsync(file, cancellationToken))
     .DisableAntiforgery()
@@ -96,6 +94,7 @@ if (spaRoot is not null)
             context.Response.StatusCode = StatusCodes.Status404NotFound;
             return;
         }
+
         context.Response.ContentType = "text/html";
         await context.Response.SendFileAsync(indexFile);
     });

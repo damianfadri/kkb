@@ -11,8 +11,11 @@ public static class IServiceCollectionExtensions
         this IServiceCollection services)
     {
         services.AddScoped<
-            ICommandHandler<ScanReceiptCommand, ScannedReceipt>,
+            ICommandHandler<ScanReceiptCommand, Receipt>,
             ScanReceiptCommandHandler>();
+        services.Decorate<
+            ICommandHandler<ScanReceiptCommand, Receipt>,
+            ScanReceiptCommandHandlerLogger>();
         return services;
     }
 }

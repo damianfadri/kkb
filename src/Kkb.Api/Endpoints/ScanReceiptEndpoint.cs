@@ -4,8 +4,8 @@ using Kkb.Domain;
 
 namespace Kkb.Api.Endpoints;
 
-public sealed class ScanEndpoint(
-    ICommandHandler<ScanReceiptCommand, ScannedReceipt> handler)
+public sealed class ScanReceiptEndpoint(
+    ICommandHandler<ScanReceiptCommand, Receipt> handler)
 {
     public const string Route = "/api/receipts/scan";
 
@@ -46,7 +46,7 @@ public sealed class ScanEndpoint(
         stream.Position = 0;
 
         var receipt = await handler.HandleAsync(
-            new ScanReceiptCommand(stream, file.ContentType),
+            new ScanReceiptCommand(new Image(stream, file.ContentType)),
             cancellationToken);
 
         return Results.Ok(receipt);

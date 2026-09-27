@@ -6,7 +6,7 @@ using Microsoft.Extensions.Options;
 
 namespace Kkb.Infrastructure.Gemini;
 
-public sealed class GeminiClient(HttpClient http, IOptions<GeminiOptions> options) : IScanner
+public sealed class GeminiScanner(HttpClient http, IOptions<GeminiOptions> options) : IReceiptScanner
 {
     private const string BaseUrl = "https://generativelanguage.googleapis.com";
 
@@ -33,9 +33,8 @@ public sealed class GeminiClient(HttpClient http, IOptions<GeminiOptions> option
         - Return ONLY the JSON object, no markdown formatting.
         """;
 
-    public async Task<ScannedReceipt> ScanAsync(
-        Stream image,
-        string contentType,
+    public async Task<Receipt> ScanAsync(
+        Image image,
         CancellationToken cancellationToken)
     {
         var apiKey = options.Value.ApiKey;
@@ -57,8 +56,9 @@ public sealed class GeminiClient(HttpClient http, IOptions<GeminiOptions> option
                         {
                             inlineData = new
                             {
-                                mimeType = contentType,
-                                data = await ToBase64Async(image, cancellationToken),
+                                mimeType = image.ContentType,
+                                data = await image.Content.ToBase64Async(
+                                    cancellationToken),
                             },
                         },
                         new { text = Prompt },
@@ -80,83 +80,61 @@ public sealed class GeminiClient(HttpClient http, IOptions<GeminiOptions> option
         var response = await http.SendAsync(request, cancellationToken);
         if (!response.IsSuccessStatusCode)
         {
-            throw new InvalidOperationException(
+            throw new ScanFailedException(
                 $"Gemini could not read this receipt ({(int)response.StatusCode}).");
         }
 
-        var json = await response.Content.ReadFromJsonAsync<JsonElement>(
+        var json = await response.Content.ReadFromJsonAsync<GeminiResponse>(
+            JsonSerializerOptions.Web,
             cancellationToken: cancellationToken);
-        if (!json.TryGetProperty("candidates", out var candidates)
-            || candidates.ValueKind != JsonValueKind.Array
-            || candidates.GetArrayLength() == 0
-            || !candidates[0].TryGetProperty("content", out var content)
-            || !content.TryGetProperty("parts", out var parts)
-            || parts.ValueKind != JsonValueKind.Array
-            || parts.GetArrayLength() == 0
-            || !parts[0].TryGetProperty("text", out var textRaw)
-            || string.IsNullOrWhiteSpace(textRaw.GetString()))
+        var text = json?.Candidates?.FirstOrDefault()?.Content?.Parts
+            ?.FirstOrDefault()?.Text;
+        if (string.IsNullOrWhiteSpace(text))
         {
-            throw new InvalidOperationException("Gemini returned nothing for this receipt.");
+            throw new ScanFailedException(
+                "Gemini returned nothing for this receipt.");
         }
 
-        return ParseReceipt(textRaw.GetString()!);
+        return ParseReceipt(text);
     }
 
-    private ScannedReceipt ParseReceipt(string text)
+    private Receipt ParseReceipt(string text)
     {
-        JsonElement json;
+        ReceiptDto? receipt;
         try
         {
-            json = JsonDocument.Parse(StripCodeFences(text)).RootElement;
+            receipt = JsonSerializer.Deserialize<ReceiptDto>(
+                StripCodeFences(text),
+                JsonSerializerOptions.Web);
         }
-        catch (JsonException)
+        catch (JsonException jsonException)
         {
-            throw new InvalidOperationException("Gemini returned text that was not JSON.");
+            throw new ScanFailedException(
+                "Gemini returned text that was not JSON.",
+                jsonException);
         }
 
-        var serviceCharge = ReadDecimal(json, "serviceCharge");
-        var discountPercent = ReadDecimal(json, "discount");
-
-        if (!json.TryGetProperty("items", out var items)
-            || items.ValueKind != JsonValueKind.Array)
+        var items = receipt?.Items;
+        if (items is null)
         {
-            throw new InvalidOperationException("Gemini response is missing the items list.");
+            throw new ScanFailedException(
+                "Gemini response is missing the items list.");
         }
 
-        var scannedItems = new List<ScannedItem>(items.GetArrayLength());
-        foreach (var item in items.EnumerateArray())
+        var scannedItems = new List<ReceiptItem>(items.Count);
+        foreach (var item in items)
         {
-            scannedItems.Add(new ScannedItem(
-                ReadString(item, "name").Trim(),
-                (int)Math.Floor(ReadDecimal(item, "quantity", 1)),
-                ReadDecimal(item, "amount"),
-                ReadDecimal(item, "discount")));
+            scannedItems.Add(new ReceiptItem(
+                (item.Name ?? string.Empty).Trim(),
+                (int)Math.Floor(item.Quantity ?? 1),
+                item.Amount ?? 0,
+                item.Discount ?? 0));
         }
 
-        return new ScannedReceipt(serviceCharge, discountPercent, scannedItems);
-    }
-
-    private decimal ReadDecimal(
-        JsonElement obj,
-        string property,
-        decimal fallback = 0)
-    {
-        if (obj.TryGetProperty(property, out var value)
-            && value.ValueKind == JsonValueKind.Number)
-        {
-            return value.GetDecimal();
-        }
-        return fallback;
-    }
-
-    private string ReadString(JsonElement obj, string property)
-    {
-        if (obj.TryGetProperty(property, out var value)
-            && value.ValueKind == JsonValueKind.String)
-        {
-            return value.GetString() ?? string.Empty;
-        }
-        return string.Empty;
+        return new Receipt(
+            receipt?.ServiceCharge ?? 0,
+            receipt?.Discount ?? 0,
+            scannedItems);
     }
 
     private string StripCodeFences(string text)
@@ -166,20 +144,36 @@ public sealed class GeminiClient(HttpClient http, IOptions<GeminiOptions> option
         {
             return trimmed;
         }
+
         var newline = trimmed.IndexOf('\n');
         if (newline < 0)
         {
             return string.Empty;
         }
+
         return trimmed.Remove(0, newline + 1).TrimEnd('`').Trim();
     }
 
-    private async Task<string> ToBase64Async(
-        Stream stream,
-        CancellationToken cancellationToken)
-    {
-        using var memory = new MemoryStream();
-        await stream.CopyToAsync(memory, cancellationToken);
-        return Convert.ToBase64String(memory.ToArray());
-    }
+    private sealed record GeminiResponse(
+        IReadOnlyList<GeminiCandidate>? Candidates);
+
+    private sealed record GeminiCandidate(
+        GeminiContent? Content);
+
+    private sealed record GeminiContent(
+        IReadOnlyList<GeminiPart>? Parts);
+
+    private sealed record GeminiPart(
+        string? Text);
+
+    private sealed record ReceiptDto(
+        decimal? ServiceCharge,
+        decimal? Discount,
+        IReadOnlyList<ItemDto>? Items);
+
+    private sealed record ItemDto(
+        string? Name,
+        decimal? Quantity,
+        decimal? Amount,
+        decimal? Discount);
 }

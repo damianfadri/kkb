@@ -22,6 +22,7 @@ internal sealed class Run
         {
             return 1;
         }
+
         process.WaitForExit();
         return process.ExitCode;
     }

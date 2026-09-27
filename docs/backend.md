@@ -13,15 +13,19 @@ business orchestration never imports HTTP or Gemini specifics.
 - `src/Kkb.Domain/` — the scan model: `ScannedReceipt` (`serviceCharge`,
   `discountPercent`, `items`). No dependencies.
 - `src/Kkb.Application/` — `ScanReceiptCommand` + handler. The handler is the CQRS
-  seam: it calls the `IScanner` port and returns the `ScannedReceipt`. Registers
+  seam: it calls the `IScanner` port and returns the `ScannedReceipt`. A logging
+  decorator wraps it and logs each failure before rethrowing. Registers
   itself behind the `ICommandHandler` abstraction. Depends only on Domain and
   `Microsoft.Extensions.DependencyInjection.Abstractions`.
-- `src/Kkb.Infrastructure/` — `GeminiClient`, the only code that talks to Gemini. Sends the
-  image, parses the response, and throws `InvalidOperationException` with a reason a diner
-  can read. Reads `Gemini` config; registers itself as a typed `HttpClient`.
+- `src/Kkb.Infrastructure/` — `GeminiScanner`, the only code that talks to Gemini. Sends the
+  image, parses the response, and throws `ScanFailedException` with a reason a diner
+  can read. A missing API key throws `InvalidOperationException` instead; that is a
+  server fault, not a scan fault. Reads `Gemini` config; registers itself as a typed
+  `HttpClient`.
 - `src/Kkb.Api/` — the host. `Program.cs` wires the layers, maps the endpoint, enforces the
-  upload contract, and serves the built SPA. `ScanExceptionHandler` turns an
-  `InvalidOperationException` from a scan into a `502` problem response.
+  upload contract, and serves the built SPA. `ScanExceptionHandler` turns a
+  `ScanFailedException` into a `502` problem response; anything else stays `500`.
+  It only maps. Logging lives in the decorator.
 
 ## Endpoint
 
@@ -42,18 +46,20 @@ A healthy scan returns `200` and the `ScannedReceipt` JSON — the same shape th
 consumes, so `types.ts` and `calc.ts` did not change. Field names are camelCase, matching
 the TypeScript types.
 
-Scan failures are `502` problem responses. The `detail` is written for a diner: missing
-key, Gemini's HTTP status, non-JSON text, empty items, or "Gemini returned nothing".
-Unhandled exceptions stay `500`. The SPA reads `detail` and shows it on the upload screen.
+Upstream scan failures are `502` problem responses. The `detail` is written for a
+diner: Gemini's HTTP status, non-JSON text, a missing items list, or "Gemini returned
+nothing". A missing key and other server faults stay `500`. The SPA reads `detail`
+and shows it on the upload screen.
 
 ## CQRS
 
 One command, one handler, one port. The endpoint calls `ScanReceiptCommandHandler`
 through the `ICommandHandler` abstraction; the handler forwards to `IScanner`;
-`GeminiClient` does the Gemini call and normalizes the response. Normalization ports
+`GeminiScanner` does the Gemini call and normalizes the response. Normalization ports
 Gemini's shapes into what the SPA types declare: top-level `discount` and per-line
 `discount` (percentages) become `discountPercent`, missing numbers become 0 (quantity
-defaults to 1), and names are trimmed.
+defaults to 1), and names are trimmed. It deserializes with `JsonSerializer` into
+narrow DTOs; only fence stripping stays manual.
 
 This split exists so the Gemini adapter can change (model, provider) without touching the
 command or the HTTP layer. Today there is nothing else; the ceremony is the point. No

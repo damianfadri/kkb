@@ -27,6 +27,12 @@ Check preconditions first. Return early.
 Do not nest `if` blocks to avoid a return.
 One idea per block. Flat reads better than nested.
 
+### Tuples
+
+No tuples.
+Use a named record instead.
+Names carry meaning. Positions do not.
+
 ## C#
 
 ### Static
