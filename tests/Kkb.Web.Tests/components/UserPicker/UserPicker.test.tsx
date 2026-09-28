@@ -189,6 +189,25 @@ describe('UserPicker', () => {
     ).toBeDisabled()
   })
 
+  it('keeps a chosen person the search hides', () => {
+    const props = pickerProps([user('1', 'Ana'), user('2', 'Bo')])
+    render(<UserPicker {...props} selectedIds={['2']} />)
+    fireEvent.change(searchBox(), { target: { value: 'an' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Select all' }))
+    expect(props.onSetSelection).toHaveBeenCalledWith(['2', '1'])
+  })
+
+  it('disables select all once every listed person is chosen', () => {
+    const props = pickerProps([user('1', 'Ana'), user('2', 'Bo')])
+    render(<UserPicker {...props} selectedIds={['1', '2']} />)
+    expect(
+      screen.getByRole('button', { name: 'Select all' }),
+    ).toBeDisabled()
+    expect(
+      screen.getByRole('button', { name: 'Select none' }),
+    ).toBeEnabled()
+  })
+
   it('hides the bulk buttons without people', () => {
     render(<UserPicker {...pickerProps([])} />)
     expect(
@@ -240,5 +259,12 @@ describe('UserPicker on mobile', () => {
     expect(
       screen.getByRole('button', { name: 'Select none' }),
     ).toBeInTheDocument()
+  })
+
+  it('selects everyone from the sheet', () => {
+    const props = pickerProps([user('1', 'Ana'), user('2', 'Bo')])
+    render(<UserPicker {...props} selectedIds={[]} />)
+    fireEvent.click(screen.getByRole('button', { name: 'Select all' }))
+    expect(props.onSetSelection).toHaveBeenCalledWith(['1', '2'])
   })
 })
