@@ -1,9 +1,9 @@
 # KKB
 
 An ASP.NET Core API and a React single-page app. Upload a receipt photo, get back exploded
-line items and the service charge. The API forwards the image to Gemini and returns the
-scan as JSON. All arithmetic — VAT, rate, per-line shares, reconciliation — lives in the
-browser.
+line items and the service charge. The API forwards the image to a configured AI provider
+(Gemini or OpenRouter) and returns the scan as JSON. All arithmetic — VAT, rate, per-line
+shares, reconciliation — lives in the browser.
 
 This file is conventions only — how to write code here. How the system works and why lives
 in [docs/](docs/README.md). Read it before changing what the app computes.
@@ -43,8 +43,9 @@ SPA, from `src/Kkb.Web`, or the equivalent from the repo root:
 Start the API first, then `npm run dev`. A running API also serves the built SPA at
 `http://localhost:5174`.
 
-The Gemini key lives on the API: `Gemini__ApiKey` env var in production,
-user-secrets in dev. See docs/backend.md.
+Provider keys live on the API: `Gemini__ApiKey` or `OpenRouter__ApiKey` env vars in
+production, user-secrets in dev. A provider registers only when its key is set. See
+docs/backend.md.
 
 ## Writing Style
 
@@ -62,14 +63,16 @@ No marketing tone.
 
 - `src/Kkb.Api/` — ASP.NET Core minimal-API host. `POST /api/receipts/scan` receives the
   image and returns the scan; `GET /api/health` reports the version. Wires the command
-  handler and the Gemini client via DI.
+  handler and the configured scanners via DI.
 - `src/Kkb.Application/` — CQRS. `ScanReceiptCommand` + handler behind the
-  `ICommandHandler` abstraction, the `IScanner` port, DI registration.
+  `ICommandHandler` abstraction, the `IReceiptScanner` port, DI registration. The
+  handler tries each registered scanner in order and returns the first success.
 - `src/Kkb.Domain/` — the scanned-receipt model `{ serviceCharge, discountPercent, items }`;
   every `discountPercent` is a percentage.
-- `src/Kkb.Infrastructure/` — `GeminiClient`. The only code that talks to Gemini. Sends the
-  image, parses the response, throws `InvalidOperationException` with a reason a diner can
-  read.
+- `src/Kkb.Infrastructure/` — `GeminiScanner` and `OpenRouterScanner`, the only code that
+  talks to a provider. Each sends the image, parses the response, and throws
+  `ScanFailedException` with a reason a diner can read. `ReceiptJsonParser` and
+  `ScanPrompt` hold the parsing and the prompt both share.
 - `src/Kkb.Web/` — the React SPA. A `Kkb.Web.csproj` wrapper puts it in the solution and
   runs `npm run build` on `dotnet build`; Vite is the real build. `src/api.ts` is the only
   browser network code; it posts the image to the API.

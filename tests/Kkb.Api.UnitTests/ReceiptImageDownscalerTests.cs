@@ -1,6 +1,6 @@
 using Kkb.Application.Abstractions;
 using Kkb.Domain;
-using Kkb.Infrastructure.Gemini;
+using Kkb.Infrastructure.Scanning;
 using NSubstitute;
 using SixLabors.ImageSharp;
 using SixLabors.ImageSharp.PixelFormats;
@@ -58,6 +58,22 @@ public sealed class ReceiptImageDownscalerTests
             CancellationToken.None);
 
         Assert.Equal("image/png", capture.ContentType);
+        Assert.Equal(bytes, capture.Bytes);
+    }
+
+    [Fact]
+    public async Task ScanAsync_ReadsSourceForEveryAttemptAsync()
+    {
+        var bytes = Png(100, 80);
+        var capture = Capture();
+        var downscaler = new ReceiptImageDownscaler(capture.Inner);
+        var image = new AppImage(new MemoryStream(bytes), "image/png");
+
+        await downscaler.ScanAsync(image, CancellationToken.None);
+        var first = capture.Bytes;
+        await downscaler.ScanAsync(image, CancellationToken.None);
+
+        Assert.Equal(bytes, first);
         Assert.Equal(bytes, capture.Bytes);
     }
 

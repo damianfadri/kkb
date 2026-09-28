@@ -2,7 +2,7 @@ using SixLabors.ImageSharp;
 using SixLabors.ImageSharp.Formats.Jpeg;
 using SixLabors.ImageSharp.Processing;
 
-namespace Kkb.Infrastructure.Gemini;
+namespace Kkb.Infrastructure.Scanning;
 
 public static class StreamExtensions
 {
@@ -38,7 +38,7 @@ public static class StreamExtensions
         return copy;
     }
 
-    public static async Task<Application.Abstractions.Image> ShrinkAsync(
+    public static async Task<Kkb.Application.Abstractions.Image> ShrinkAsync(
         this Stream copy,
         string contentType,
         CancellationToken cancellationToken)
@@ -50,7 +50,7 @@ public static class StreamExtensions
         if (longestSide <= MaxSide)
         {
             copy.Position = 0;
-            return new Application.Abstractions.Image(copy, contentType);
+            return new Kkb.Application.Abstractions.Image(copy, contentType);
         }
 
         var scale = (double)MaxSide / longestSide;
@@ -73,6 +73,6 @@ public static class StreamExtensions
 
         copy.Dispose();
         resized.Position = 0;
-        return new Application.Abstractions.Image(resized, JpegContentType);
+        return new Kkb.Application.Abstractions.Image(resized, JpegContentType);
     }
 }

@@ -6,22 +6,24 @@ There is no database.
 
 The scan call is a CQRS command. `POST /api/receipts/scan` is the command's only
 transport. Application, Infrastructure, and Domain are separate class libraries so the
-business orchestration never imports HTTP or Gemini specifics.
+business orchestration never imports HTTP or provider specifics.
 
 ## Layout
 
 - `src/Kkb.Domain/` — the scan model: `ScannedReceipt` (`serviceCharge`,
   `discountPercent`, `items`). No dependencies.
 - `src/Kkb.Application/` — `ScanReceiptCommand` + handler. The handler is the CQRS
-  seam: it calls the `IScanner` port and returns the `ScannedReceipt`. A logging
-  decorator wraps it and logs each failure before rethrowing. Registers
+  seam: it tries each `IReceiptScanner` in order and returns the first `ScannedReceipt`.
+  A logging decorator wraps it and logs each failure before rethrowing. Registers
   itself behind the `ICommandHandler` abstraction. Depends only on Domain and
   `Microsoft.Extensions.DependencyInjection.Abstractions`.
-- `src/Kkb.Infrastructure/` — `GeminiScanner`, the only code that talks to Gemini. Sends the
-  image, parses the response, and throws `ScanFailedException` with a reason a diner
-  can read. A missing API key throws `InvalidOperationException` instead; that is a
-  server fault, not a scan fault. Reads `Gemini` config; registers itself as a typed
-  `HttpClient`.
+- `src/Kkb.Infrastructure/` — `GeminiScanner` and `OpenRouterScanner`, the only code
+  that talks to a provider. Each sends the image, parses the response, and throws
+  `ScanFailedException` with a reason a diner can read. A missing API key throws
+  `InvalidOperationException` instead; that is a server fault, not a scan fault. Each
+  reads its own config section and registers itself as a typed `HttpClient`, but only
+  when its key is set. `ReceiptJsonParser` and `ScanPrompt` hold the parsing and the
+  prompt both share. `ReceiptImageDownscaler` shrinks the image before each attempt.
 - `src/Kkb.Api/` — the host. `Program.cs` wires the layers, maps the endpoint, enforces the
   upload contract, maps the health endpoint, and serves the built SPA. `ScanExceptionHandler`
   turns a `ScanFailedException` into a `502` problem response; anything else stays `500`.
@@ -49,10 +51,10 @@ consumes, so `types.ts` and `calc.ts` did not change. Field names are camelCase,
 the TypeScript types.
 
 Upstream scan failures are `502` problem responses. The `detail` is written for a
-diner: Gemini's HTTP status, non-JSON text, a missing or empty items list (an image
-with no readable line items is not a receipt), or "Gemini returned nothing". A missing
-key and other server faults stay `500`. The SPA reads `detail` and shows it on the
-upload screen.
+diner: the provider's HTTP status, non-JSON text, a missing or empty items list (an
+image with no readable line items is not a receipt), or "returned nothing". When every
+configured scanner fails, the handler joins their messages. A missing key and other
+server faults stay `500`. The SPA reads `detail` and shows it on the upload screen.
 
 ## Health
 
@@ -62,24 +64,38 @@ limited. See [versioning.md](versioning.md).
 
 ## CQRS
 
-One command, one handler, one port. The endpoint calls `ScanReceiptCommandHandler`
-through the `ICommandHandler` abstraction; the handler forwards to `IScanner`;
-`GeminiScanner` does the Gemini call and normalizes the response. Normalization ports
-Gemini's shapes into what the SPA types declare: top-level `discount` and per-line
-`discount` (percentages) become `discountPercent`, missing numbers become 0 (quantity
-defaults to 1), and names are trimmed. It deserializes with `JsonSerializer` into
-narrow DTOs; only fence stripping stays manual.
+One command, one handler, one port, several providers. The endpoint calls
+`ScanReceiptCommandHandler` through the `ICommandHandler` abstraction; the handler
+tries each registered `IReceiptScanner` in turn and returns the first receipt. A
+provider that cannot read the image throws `ScanFailedException`; the handler moves to
+the next one. If all fail, it throws their messages joined. DI registers Gemini first,
+then OpenRouter, so Gemini stays primary when both keys are set.
 
-This split exists so the Gemini adapter can change (model, provider) without touching the
-command or the HTTP layer. Today there is nothing else; the ceremony is the point. No
-MediatR: one command and one handler need no broker.
+Each scanner does its provider call and hands the reply to `ReceiptJsonParser`, which
+normalizes provider shapes into what the SPA types declare: top-level `discount` and
+per-line `discount` (percentages) become `discountPercent`, missing numbers become 0
+(quantity defaults to 1), and names are trimmed. It deserializes with `JsonSerializer`
+into narrow DTOs; extracting the JSON object from any surrounding prose stays manual.
+
+This split exists so an adapter can change (model, provider) without touching the
+command or the HTTP layer. No MediatR: one command and one handler need no broker.
 
 ## Config
 
 The `Gemini` section of `appsettings.json`:
 
     Gemini:Model    # default gemini-3.5-flash
-    Gemini:ApiKey   # required to scan
+    Gemini:ApiKey   # set to register the Gemini scanner
+
+The `OpenRouter` section:
+
+    OpenRouter:BaseUrl  # default https://openrouter.ai/api/v1
+    OpenRouter:Model    # default openrouter/free, a router over free vision models
+    OpenRouter:ApiKey   # set to register the OpenRouter scanner
+
+A scanner registers only when its `ApiKey` is non-empty. With both set, the handler tries
+Gemini first, then OpenRouter. With neither, the scan endpoint returns `500` and says no
+scanner is configured.
 
 `RateLimit` (defaults shown, overridable in appsettings or env):
 
@@ -88,10 +104,10 @@ The `Gemini` section of `appsettings.json`:
     RateLimit:Global:PermitLimit   # 20 scans overall per window
     RateLimit:Global:WindowSeconds # 60
 
-`Gemini:ApiKey` is empty in the repo. Set it out of band:
-`dotnet user-secrets set "Gemini:ApiKey" "<key>"` from `src/Kkb.Api`, or the
-`Gemini__ApiKey` environment variable (double underscore is the flat-key config mapping).
-The key never appears in a client bundle.
+Keys are empty in the repo. Set them out of band:
+`dotnet user-secrets set "OpenRouter:ApiKey" "<key>"` from `src/Kkb.Api`, or the
+`OpenRouter__ApiKey` environment variable (double underscore is the flat-key config
+mapping). Keys never appear in a client bundle.
 
 ## Serving the SPA
 
@@ -116,6 +132,9 @@ API and runs `npm run build` for the SPA, so `dist` is always fresh for the API 
 
 `tests/Kkb.Api.UnitTests` covers the layers with substitutes. `tests/Kkb.Api.IntegrationTests`
 boots `Program` through `WebApplicationFactory`, stubs the scanner, and drives the real
-pipeline; its tests carry the `Integration` category. PR checks run
+pipeline; its tests carry the `Integration` category. `GeminiScannerTests` and
+`OpenRouterScannerTests` are live there: they call the provider with the configured key and
+scan `receipt.png`. A test returns without scanning when its provider's key is unset. Live
+results are non-deterministic, so a provider outage fails the test. PR checks run
 `dotnet test Kkb.slnx --filter "Category!=Integration"`, so the integration suite runs only
 when invoked directly.
