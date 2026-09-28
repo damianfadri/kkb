@@ -16,7 +16,7 @@ public sealed class ScanExceptionHandler : IExceptionHandler
             await WriteAsync(
                 context,
                 StatusCodes.Status502BadGateway,
-                "Gemini scan failed",
+                "Scan failed",
                 scanFailure.Message,
                 cancellationToken);
             return true;

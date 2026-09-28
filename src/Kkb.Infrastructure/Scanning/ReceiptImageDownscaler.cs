@@ -2,17 +2,22 @@ using Kkb.Application.Abstractions;
 using Kkb.Domain;
 using SixLabors.ImageSharp;
 
-namespace Kkb.Infrastructure.Gemini;
+namespace Kkb.Infrastructure.Scanning;
 
 public sealed class ReceiptImageDownscaler(IReceiptScanner inner)
     : IReceiptScanner
 {
     public async Task<Receipt> ScanAsync(
-        Application.Abstractions.Image image,
+        Kkb.Application.Abstractions.Image image,
         CancellationToken cancellationToken)
     {
+        if (image.Content.CanSeek)
+        {
+            image.Content.Position = 0;
+        }
+
         var copy = await image.Content.CopyAsync(cancellationToken);
-        Application.Abstractions.Image prepared;
+        Kkb.Application.Abstractions.Image prepared;
         try
         {
             prepared = await copy.ShrinkAsync(
@@ -22,7 +27,9 @@ public sealed class ReceiptImageDownscaler(IReceiptScanner inner)
         catch (UnknownImageFormatException)
         {
             copy.Position = 0;
-            prepared = new Application.Abstractions.Image(copy, image.ContentType);
+            prepared = new Kkb.Application.Abstractions.Image(
+                copy,
+                image.ContentType);
         }
 
         using var stream = prepared.Content;
