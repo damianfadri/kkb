@@ -49,9 +49,10 @@ consumes, so `types.ts` and `calc.ts` did not change. Field names are camelCase,
 the TypeScript types.
 
 Upstream scan failures are `502` problem responses. The `detail` is written for a
-diner: Gemini's HTTP status, non-JSON text, a missing items list, or "Gemini returned
-nothing". A missing key and other server faults stay `500`. The SPA reads `detail`
-and shows it on the upload screen.
+diner: Gemini's HTTP status, non-JSON text, a missing or empty items list (an image
+with no readable line items is not a receipt), or "Gemini returned nothing". A missing
+key and other server faults stay `500`. The SPA reads `detail` and shows it on the
+upload screen.
 
 ## Health
 
