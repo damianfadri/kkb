@@ -8,6 +8,8 @@ export const SERVICE_CHARGE_RATE_SCALE = 2
 export const DRIFT_TOLERANCE = 0.05
 export const DRIFT_LINE_NAME = 'Drift'
 
+export const APP_TITLE = 'KKB — Receipt reader'
+export const TAB_TITLE_SUFFIX = ' - KKB'
 export const DEFAULT_RECEIPT_TITLE = 'Untitled Receipt'
 export const TITLE_MAX_LENGTH = 200
 
