@@ -21,7 +21,7 @@ public sealed class OpenRouterScanner(
         if (string.IsNullOrWhiteSpace(apiKey))
         {
             throw new InvalidOperationException(
-                "Set OpenRouter:ApiKey to scan receipts.");
+                "The receipt scanner is not configured.");
         }
 
         var imageUrl = await DataUriAsync(image, cancellationToken);
@@ -63,7 +63,8 @@ public sealed class OpenRouterScanner(
         if (!response.IsSuccessStatusCode)
         {
             throw new ScanFailedException(
-                $"OpenRouter could not read this receipt ({(int)response.StatusCode}).");
+                ScanMessages.Unavailable,
+                detail: $"OpenRouter returned HTTP {(int)response.StatusCode}.");
         }
 
         var json = await response.Content.ReadFromJsonAsync<OpenRouterResponse>(
@@ -73,7 +74,8 @@ public sealed class OpenRouterScanner(
         if (string.IsNullOrWhiteSpace(text))
         {
             throw new ScanFailedException(
-                "OpenRouter returned nothing for this receipt.");
+                ScanMessages.Unavailable,
+                detail: "OpenRouter returned an empty response.");
         }
 
         return parser.ParseReceipt(text);

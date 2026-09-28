@@ -18,21 +18,24 @@ public sealed class ReceiptJsonParser
         catch (JsonException jsonException)
         {
             throw new ScanFailedException(
-                "The scan returned text that was not JSON.",
-                jsonException);
+                ScanMessages.Unreadable,
+                jsonException,
+                "The scan response was not valid JSON.");
         }
 
         var items = receipt?.Items;
         if (items is null)
         {
             throw new ScanFailedException(
-                "The scan response is missing the items list.");
+                ScanMessages.Unreadable,
+                detail: "The scan response had no items list.");
         }
 
         if (items.Count == 0)
         {
             throw new ScanFailedException(
-                "This image does not look like a receipt.");
+                ScanMessages.NotAReceipt,
+                detail: "The scan response had an empty items list.");
         }
 
         var scannedItems = new List<ReceiptItem>(items.Count);
