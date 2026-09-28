@@ -24,13 +24,17 @@ var globalLimiter = new FixedWindowRateLimiter(
 
 builder.Services.AddRateLimiter(options =>
 {
-    options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
     options.OnRejected = async (context, cancellationToken) =>
     {
-        context.HttpContext.Response.ContentType = "application/problem+json";
-        await context.HttpContext.Response.WriteAsJsonAsync(
+        var httpContext = context.HttpContext;
+        await httpContext.Request.Body.CopyToAsync(
+            Stream.Null, cancellationToken);
+        httpContext.Response.StatusCode = StatusCodes.Status429TooManyRequests;
+        await httpContext.Response.WriteAsJsonAsync(
             new { detail = "Too many scans. Wait a minute and try again." },
-            cancellationToken);
+            options: null,
+            contentType: "application/problem+json",
+            cancellationToken: cancellationToken);
     };
     options.AddPolicy(RateLimitSettings.PolicyName, httpContext =>
         RateLimitPartition.Get(

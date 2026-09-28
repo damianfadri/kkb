@@ -7,7 +7,7 @@ using Microsoft.AspNetCore.Http.HttpResults;
 using NSubstitute;
 using Xunit;
 
-namespace Kkb.Api.Tests;
+namespace Kkb.Api.UnitTests;
 
 public sealed class ScanReceiptEndpointTests
 {
