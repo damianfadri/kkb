@@ -3,6 +3,7 @@ using System.Text.Json;
 using Kkb.Application.Abstractions;
 using Kkb.Domain;
 using Kkb.Infrastructure.Gemini;
+using Kkb.Infrastructure.Scanning;
 using Microsoft.Extensions.Options;
 using Xunit;
 
@@ -71,7 +72,10 @@ public sealed class GeminiScannerTests
         var handler = new FakeHandler(JsonResponse(
             """{"items":[{"name":"x","quantity":1,"amount":1}]}"""));
         var options = Options.Create(new GeminiOptions { ApiKey = "key" });
-        var scanner = new GeminiScanner(new HttpClient(handler), options);
+        var scanner = new GeminiScanner(
+            new HttpClient(handler),
+            options,
+            new ReceiptJsonParser());
         var bytes = new byte[] { 9, 8, 7 };
 
         await scanner.ScanAsync(
@@ -92,7 +96,10 @@ public sealed class GeminiScannerTests
     {
         var handler = new FakeHandler(JsonResponse("""{"items":[]}"""));
         var options = Options.Create(new GeminiOptions());
-        var scanner = new GeminiScanner(new HttpClient(handler), options);
+        var scanner = new GeminiScanner(
+            new HttpClient(handler),
+            options,
+            new ReceiptJsonParser());
 
         await Assert.ThrowsAsync<InvalidOperationException>(
             () => scanner.ScanAsync(
@@ -151,7 +158,10 @@ public sealed class GeminiScannerTests
     private static GeminiScanner Scanner(HttpResponseMessage response)
     {
         var options = Options.Create(new GeminiOptions { ApiKey = "key" });
-        return new GeminiScanner(new HttpClient(new FakeHandler(response)), options);
+        return new GeminiScanner(
+            new HttpClient(new FakeHandler(response)),
+            options,
+            new ReceiptJsonParser());
     }
 
     private static HttpResponseMessage JsonResponse(string text)

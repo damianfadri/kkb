@@ -21,7 +21,7 @@ public sealed class ScanReceiptCommandHandlerLogger(
         {
             logger.LogWarning(
                 scanFailure,
-                "Gemini scan failed: {Detail}",
+                "Scan failed: {Detail}",
                 scanFailure.Message);
             throw;
         }
