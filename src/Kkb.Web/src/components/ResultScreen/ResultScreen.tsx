@@ -104,7 +104,7 @@ export default function ResultScreen({ onReset, onDelete }: ResultScreenProps) {
                       if (!mobile) showTitleTip(event)
                     }}
                     onMouseMove={mobile ? undefined : moveTip}
-                    onMouseLeave={hideTip}
+                    onMouseLeave={mobile ? undefined : hideTip}
                     onClick={(event) => {
                       if (mobile) showTitleTip(event)
                     }}
