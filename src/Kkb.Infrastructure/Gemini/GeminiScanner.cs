@@ -30,6 +30,7 @@ public sealed class GeminiScanner(HttpClient http, IOptions<GeminiOptions> optio
         - "quantity" is the count of that item.
         - "serviceCharge" is the total service charge shown on the receipt.
         - If no service charge is shown, use 0.
+        - If the image is not a receipt, return an empty "items" list.
         - Return ONLY the JSON object, no markdown formatting.
         """;
 
@@ -119,6 +120,12 @@ public sealed class GeminiScanner(HttpClient http, IOptions<GeminiOptions> optio
         {
             throw new ScanFailedException(
                 "Gemini response is missing the items list.");
+        }
+
+        if (items.Count == 0)
+        {
+            throw new ScanFailedException(
+                "This image does not look like a receipt.");
         }
 
         var scannedItems = new List<ReceiptItem>(items.Count);

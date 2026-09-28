@@ -35,7 +35,11 @@ public sealed class GeminiScannerTests
     public async Task ScanAsync_StripsCodeFencesAsync()
     {
         var scanner = Scanner(JsonResponse(
-            "```json\n{\"items\":[]}\n```"));
+            """
+            ```json
+            {"items":[{"name":"Fries","quantity":1,"amount":100}]}
+            ```
+            """));
 
         var receipt = await scanner.ScanAsync(
             new Image(new MemoryStream([1]), "image/png"),
@@ -43,13 +47,29 @@ public sealed class GeminiScannerTests
 
         Assert.Equal(0m, receipt.ServiceCharge);
         Assert.Equal(0m, receipt.DiscountPercent);
-        Assert.Empty(receipt.Items);
+        Assert.Equal(
+            new[] { new ReceiptItem("Fries", 1, 100m, 0m) },
+            receipt.Items);
+    }
+
+    [Fact]
+    public async Task ScanAsync_ThrowsWhenNotAReceiptAsync()
+    {
+        var scanner = Scanner(JsonResponse("""{"items":[]}"""));
+
+        var failure = await Assert.ThrowsAsync<ScanFailedException>(
+            () => scanner.ScanAsync(
+                new Image(new MemoryStream([1]), "image/png"),
+                CancellationToken.None));
+
+        Assert.Contains("receipt", failure.Message);
     }
 
     [Fact]
     public async Task ScanAsync_SendsImageBytesAsync()
     {
-        var handler = new FakeHandler(JsonResponse("""{"items":[]}"""));
+        var handler = new FakeHandler(JsonResponse(
+            """{"items":[{"name":"x","quantity":1,"amount":1}]}"""));
         var options = Options.Create(new GeminiOptions { ApiKey = "key" });
         var scanner = new GeminiScanner(new HttpClient(handler), options);
         var bytes = new byte[] { 9, 8, 7 };
