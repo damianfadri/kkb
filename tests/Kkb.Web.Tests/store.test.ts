@@ -151,6 +151,21 @@ describe('assignments', () => {
     state().toggleAssignment(itemId, user.id)
     expect(state().ownerOf[itemId]).toEqual([])
   })
+
+  it('replaces the whole assignment list', () => {
+    const computed = computedFixture()
+    state().acceptResult('hash-s', computed)
+    const ana = state().addUser('Ana')
+    const bo = state().addUser('Bo')
+    if (!ana || !bo) {
+      throw new Error('Expected users.')
+    }
+    const itemId = computed.items[0].id
+    state().setAssignment(itemId, [ana.id, bo.id, ana.id])
+    expect(state().ownerOf[itemId]).toEqual([ana.id, bo.id])
+    state().setAssignment(itemId, [])
+    expect(state().ownerOf[itemId]).toEqual([])
+  })
 })
 
 describe('editItem', () => {

@@ -1,5 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { fireEvent, render, screen } from '@testing-library/react'
+import {
+  fireEvent,
+  render,
+  screen,
+  within,
+} from '@testing-library/react'
 import UserPicker from '@src/components/UserPicker/UserPicker'
 import type { User } from '@src/types'
 import { mockViewport, resetApp } from '../../utils'
@@ -15,9 +20,15 @@ function pickerProps(users: User[]) {
     selectedIds: ['1'],
     onAssign: vi.fn(),
     onToggle: vi.fn(),
+    onSetSelection: vi.fn(),
     onAdd: vi.fn(),
     onClose: vi.fn(),
   }
+}
+
+function listButtons(): HTMLElement[] {
+  const list = document.querySelector('.picker-list') as HTMLElement
+  return within(list).getAllByRole('button')
 }
 
 function searchBox(): HTMLInputElement {
@@ -114,7 +125,7 @@ describe('UserPicker', () => {
         selectedIds={['2']}
       />,
     )
-    const buttons = screen.getAllByRole('button')
+    const buttons = listButtons()
     expect(buttons[0]).toHaveTextContent('Bo')
     expect(buttons[1]).toHaveTextContent('Ana')
   })
@@ -130,11 +141,59 @@ describe('UserPicker', () => {
       />,
     )
     fireEvent.change(searchBox(), { target: { value: 'an' } })
-    const buttons = screen.getAllByRole('button')
+    const buttons = listButtons()
     expect(buttons).toHaveLength(1)
     expect(buttons[0]).toHaveTextContent('Ana')
     expect(screen.queryByText('Bo')).toBeNull()
     expect(screen.queryByText('Cy')).toBeNull()
+  })
+
+  it('selects every listed person', () => {
+    const props = pickerProps([user('1', 'Ana'), user('2', 'Bo')])
+    render(<UserPicker {...props} />)
+    fireEvent.click(screen.getByRole('button', { name: 'Select all' }))
+    expect(props.onSetSelection).toHaveBeenCalledWith(['1', '2'])
+  })
+
+  it('clears every listed person', () => {
+    const props = pickerProps([user('1', 'Ana'), user('2', 'Bo')])
+    render(<UserPicker {...props} selectedIds={['1', '2']} />)
+    fireEvent.click(screen.getByRole('button', { name: 'Select none' }))
+    expect(props.onSetSelection).toHaveBeenCalledWith([])
+  })
+
+  it('selects only the people matching the search', () => {
+    const props = pickerProps([user('1', 'Ana'), user('2', 'Bo')])
+    render(<UserPicker {...props} selectedIds={[]} />)
+    fireEvent.change(searchBox(), { target: { value: 'an' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Select all' }))
+    expect(props.onSetSelection).toHaveBeenCalledWith(['1'])
+  })
+
+  it('clears only the people matching the search', () => {
+    const props = pickerProps([user('1', 'Ana'), user('2', 'Bo')])
+    render(<UserPicker {...props} selectedIds={['1', '2']} />)
+    fireEvent.change(searchBox(), { target: { value: 'an' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Select none' }))
+    expect(props.onSetSelection).toHaveBeenCalledWith(['2'])
+  })
+
+  it('disables the bulk buttons when they would change nothing', () => {
+    const props = pickerProps([user('1', 'Ana'), user('2', 'Bo')])
+    render(<UserPicker {...props} selectedIds={[]} />)
+    expect(
+      screen.getByRole('button', { name: 'Select all' }),
+    ).toBeEnabled()
+    expect(
+      screen.getByRole('button', { name: 'Select none' }),
+    ).toBeDisabled()
+  })
+
+  it('hides the bulk buttons without people', () => {
+    render(<UserPicker {...pickerProps([])} />)
+    expect(
+      screen.queryByRole('button', { name: 'Select all' }),
+    ).toBeNull()
   })
 
   it('stops shaking when the animation ends', () => {
@@ -171,5 +230,15 @@ describe('UserPicker on mobile', () => {
   it('leaves focus alone on open', () => {
     render(<UserPicker {...pickerProps([])} />)
     expect(searchBox()).not.toHaveFocus()
+  })
+
+  it('keeps the bulk buttons in the sheet', () => {
+    render(<UserPicker {...pickerProps([user('1', 'Ana')])} />)
+    expect(
+      screen.getByRole('button', { name: 'Select all' }),
+    ).toBeInTheDocument()
+    expect(
+      screen.getByRole('button', { name: 'Select none' }),
+    ).toBeInTheDocument()
   })
 })

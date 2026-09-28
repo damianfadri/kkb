@@ -13,6 +13,7 @@ interface UserPickerProps {
   selectedIds: string[]
   onAssign: (userId: string) => void
   onToggle: (userId: string) => void
+  onSetSelection: (userIds: string[]) => void
   onAdd: (name: string) => void
   onClose: () => void
 }
@@ -23,6 +24,7 @@ export default function UserPicker({
   selectedIds,
   onAssign,
   onToggle,
+  onSetSelection,
   onAdd,
   onClose,
 }: UserPickerProps) {
@@ -38,6 +40,20 @@ export default function UserPicker({
     : [...users].sort(
         (a, b) => Number(isSelected(b.id)) - Number(isSelected(a.id)),
       )
+
+  const filteredIds = filteredUsers.map((user) => user.id)
+  const allSelected = filteredIds.every((id) => selectedIds.includes(id))
+  const noneSelected = filteredIds.every(
+    (id) => !selectedIds.includes(id),
+  )
+
+  const selectAll = () => {
+    onSetSelection([...new Set([...selectedIds, ...filteredIds])])
+  }
+
+  const selectNone = () => {
+    onSetSelection(selectedIds.filter((id) => !filteredIds.includes(id)))
+  }
 
   const handleSubmit = (event: FormEvent) => {
     event.preventDefault()
@@ -72,6 +88,26 @@ export default function UserPicker({
           aria-label="Search or add a name"
         />
       </form>
+      {filteredUsers.length > 0 && (
+        <div className="picker-actions">
+          <button
+            type="button"
+            className="picker-action"
+            onClick={selectAll}
+            disabled={allSelected}
+          >
+            Select all
+          </button>
+          <button
+            type="button"
+            className="picker-action"
+            onClick={selectNone}
+            disabled={noneSelected}
+          >
+            Select none
+          </button>
+        </div>
+      )}
       <div className="picker-list">
         {filteredUsers.length === 0 ? (
           <p className="picker-empty">

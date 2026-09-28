@@ -206,6 +206,44 @@ describe('ReceiptPanel', () => {
     ).toHaveLength(3)
   })
 
+  it('assigns everyone from the picker', () => {
+    const computed = seedReceipt()
+    const state = useReceiptStore.getState()
+    const ana = state.addUser('Ana')
+    const bo = state.addUser('Bo')
+    if (!ana || !bo) {
+      throw new Error('Expected users.')
+    }
+    panel()
+    fireEvent.click(
+      screen.getAllByRole('button', { name: 'Unassigned' })[0],
+    )
+    fireEvent.click(screen.getByRole('button', { name: 'Select all' }))
+    expect(
+      useReceiptStore.getState().ownerOf[computed.items[0].id],
+    ).toEqual([ana.id, bo.id])
+  })
+
+  it('clears everyone from the picker', () => {
+    const computed = seedReceipt()
+    const state = useReceiptStore.getState()
+    const ana = state.addUser('Ana')
+    const bo = state.addUser('Bo')
+    if (!ana || !bo) {
+      throw new Error('Expected users.')
+    }
+    state.ensureAssignment(computed.items[0].id, ana.id)
+    state.ensureAssignment(computed.items[0].id, bo.id)
+    panel()
+    fireEvent.click(
+      screen.getByRole('button', { name: '2 people' }),
+    )
+    fireEvent.click(screen.getByRole('button', { name: 'Select none' }))
+    expect(
+      useReceiptStore.getState().ownerOf[computed.items[0].id],
+    ).toEqual([])
+  })
+
   it('shows a row breakdown on hover when compact', () => {
     mockViewport(false, true)
     const showTip = vi.fn()

@@ -48,6 +48,7 @@ export default function ReceiptPanel({ showTip, moveTip, hideTip }: ReceiptPanel
   const addUser = useReceiptStore((s) => s.addUser)
   const ensureAssignment = useReceiptStore((s) => s.ensureAssignment)
   const toggleAssignment = useReceiptStore((s) => s.toggleAssignment)
+  const setAssignment = useReceiptStore((s) => s.setAssignment)
   const editItem = useReceiptStore((s) => s.editItem)
   const [pickerItem, setPickerItem] = useState<string | null>(null)
   const [pickerPos, setPickerPos] = useState<{ top: number; left: number } | null>(null)
@@ -270,6 +271,7 @@ export default function ReceiptPanel({ showTip, moveTip, hideTip }: ReceiptPanel
           selectedIds={ownerOf[pickerItem] ?? []}
           onAssign={(userId) => ensureAssignment(pickerItem, userId)}
           onToggle={(userId) => toggleAssignment(pickerItem, userId)}
+          onSetSelection={(userIds) => setAssignment(pickerItem, userIds)}
           onAdd={pickerAdd}
           onClose={closePicker}
         />

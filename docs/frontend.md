@@ -111,7 +111,8 @@ from the screen bottom, closes on backdrop tap, handle drag, or Escape, and lock
 scroll while open. Tooltips open on tap there instead of hover: tapping a row or bill
 total reveals its amount, discount, and service charge, and tapping a cut-off title shows
 the full title. The owner column keeps hover-only names on desktop; on mobile the picker
-sheet already lists the people.
+sheet already lists the people. The picker carries Select all and Select none, which assign
+or clear every name the search currently shows.
 
 The layout is scaled to 90% of a full-size design, value by value, at every viewport (the
 browser `zoom` property is unreliable on mobile, so the sizes are set explicitly). Below

@@ -47,6 +47,33 @@
   }
 }
 
+.picker-actions {
+  display: flex;
+  gap: 4.5px;
+  padding: 0 4.5px 6.75px;
+}
+
+.picker-action {
+  padding: 4.5px 9px;
+  border: none;
+  border-radius: 9px;
+  background: none;
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--accent);
+  cursor: pointer;
+}
+
+.picker-action:hover:not(:disabled) {
+  background: var(--accent-soft);
+}
+
+.picker-action:disabled {
+  color: var(--muted);
+  cursor: default;
+}
+
 .picker-empty {
   margin: 0;
   min-height: 67.5px;
@@ -85,6 +112,15 @@
 .context-menu-sheet .picker-add-input {
   font-size: 1rem;
   padding: 11.25px 13.5px;
+}
+
+.context-menu-sheet .picker-actions {
+  padding: 0 4.5px 9px;
+}
+
+.context-menu-sheet .picker-action {
+  font-size: 0.9rem;
+  padding: 6.75px 11.25px;
 }
 
 .context-menu-sheet .picker-list {
