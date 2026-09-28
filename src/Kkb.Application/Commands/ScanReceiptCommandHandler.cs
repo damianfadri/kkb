@@ -28,7 +28,7 @@ public sealed class ScanReceiptCommandHandler(IEnumerable<IReceiptScanner> scann
         if (failures.Count == 0)
         {
             throw new InvalidOperationException(
-                "No receipt scanner is configured. Set Gemini:ApiKey or OpenRouter:ApiKey.");
+                "No receipt scanner is configured.");
         }
 
         if (failures.Count == 1)
@@ -36,8 +36,19 @@ public sealed class ScanReceiptCommandHandler(IEnumerable<IReceiptScanner> scann
             throw failures[0];
         }
 
+        var message = string.Join(
+            " ",
+            failures
+                .Select(failure => failure.Message)
+                .Distinct());
+        var detail = string.Join(
+            " ",
+            failures
+                .Select(failure => failure.Detail)
+                .Where(value => !string.IsNullOrWhiteSpace(value)));
         throw new ScanFailedException(
-            string.Join(" ", failures.Select(failure => failure.Message)),
-            failures[0]);
+            message,
+            failures[0],
+            detail.Length == 0 ? null : detail);
     }
 }

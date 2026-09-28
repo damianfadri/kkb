@@ -34,7 +34,7 @@ public sealed class ScanReceiptCommandHandlerTests
         failing
             .ScanAsync(Arg.Any<Image>(), Arg.Any<CancellationToken>())
             .Returns(Task.FromException<Receipt>(
-                new ScanFailedException("Gemini could not read this receipt.")));
+                new ScanFailedException("We could not read this receipt.")));
         var succeeding = Substitute.For<IReceiptScanner>();
         var receipt = new Receipt(1, 0, []);
         succeeding
@@ -68,25 +68,62 @@ public sealed class ScanReceiptCommandHandlerTests
     [Fact]
     public async Task HandleAsync_CombinesFailuresWhenAllScannersFailAsync()
     {
-        var gemini = Substitute.For<IReceiptScanner>();
-        gemini
+        var first = Substitute.For<IReceiptScanner>();
+        first
             .ScanAsync(Arg.Any<Image>(), Arg.Any<CancellationToken>())
             .Returns(Task.FromException<Receipt>(
-                new ScanFailedException("Gemini could not read this receipt.")));
-        var openRouter = Substitute.For<IReceiptScanner>();
-        openRouter
+                new ScanFailedException(
+                    "We could not scan this receipt right now.",
+                    detail: "First returned HTTP 500.")));
+        var second = Substitute.For<IReceiptScanner>();
+        second
             .ScanAsync(Arg.Any<Image>(), Arg.Any<CancellationToken>())
             .Returns(Task.FromException<Receipt>(
-                new ScanFailedException("OpenRouter could not read this receipt.")));
+                new ScanFailedException(
+                    "This image does not look like a receipt.",
+                    detail: "Second returned an empty items list.")));
         var image = new Image(new MemoryStream([1]), "image/png");
-        var handler = new ScanReceiptCommandHandler([gemini, openRouter]);
+        var handler = new ScanReceiptCommandHandler([first, second]);
 
         var failure = await Assert.ThrowsAsync<ScanFailedException>(
             () => handler.HandleAsync(
                 new ScanReceiptCommand(image),
                 CancellationToken.None));
 
-        Assert.Contains("Gemini", failure.Message);
-        Assert.Contains("OpenRouter", failure.Message);
+        Assert.Contains(
+            "We could not scan this receipt right now.",
+            failure.Message);
+        Assert.Contains(
+            "This image does not look like a receipt.",
+            failure.Message);
+        Assert.Contains("First returned HTTP 500.", failure.Detail!);
+        Assert.Contains(
+            "Second returned an empty items list.",
+            failure.Detail!);
+    }
+
+    [Fact]
+    public async Task HandleAsync_DeduplicatesIdenticalFailuresAsync()
+    {
+        var first = Substitute.For<IReceiptScanner>();
+        first
+            .ScanAsync(Arg.Any<Image>(), Arg.Any<CancellationToken>())
+            .Returns(Task.FromException<Receipt>(
+                new ScanFailedException("We could not scan this receipt.")));
+        var second = Substitute.For<IReceiptScanner>();
+        second
+            .ScanAsync(Arg.Any<Image>(), Arg.Any<CancellationToken>())
+            .Returns(Task.FromException<Receipt>(
+                new ScanFailedException("We could not scan this receipt.")));
+        var image = new Image(new MemoryStream([1]), "image/png");
+        var handler = new ScanReceiptCommandHandler([first, second]);
+
+        var failure = await Assert.ThrowsAsync<ScanFailedException>(
+            () => handler.HandleAsync(
+                new ScanReceiptCommand(image),
+                CancellationToken.None));
+
+        Assert.Equal("We could not scan this receipt.", failure.Message);
+        Assert.Null(failure.Detail);
     }
 }

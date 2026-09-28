@@ -22,7 +22,7 @@ public sealed class ScanReceiptCommandHandlerLogger(
             logger.LogWarning(
                 scanFailure,
                 "Scan failed: {Detail}",
-                scanFailure.Message);
+                scanFailure.Detail ?? scanFailure.Message);
             throw;
         }
         catch (Exception exception)

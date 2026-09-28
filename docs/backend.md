@@ -18,11 +18,13 @@ business orchestration never imports HTTP or provider specifics.
   itself behind the `ICommandHandler` abstraction. Depends only on Domain and
   `Microsoft.Extensions.DependencyInjection.Abstractions`.
 - `src/Kkb.Infrastructure/` — `GeminiScanner` and `OpenRouterScanner`, the only code
-  that talks to a provider. Each sends the image, parses the response, and throws
-  `ScanFailedException` with a reason a diner can read. A missing API key throws
-  `InvalidOperationException` instead; that is a server fault, not a scan fault. Each
-  reads its own config section and registers itself as a typed `HttpClient`, but only
-  when its key is set. `ReceiptJsonParser` and `ScanPrompt` hold the parsing and the
+  that talks to a provider. Each sends the image and parses the reply into a
+  `ScanFailedException`: its `Message` is a provider-neutral sentence a diner can read,
+  its `Detail` carries the provider-specific fault for the log. A missing API key
+  throws `InvalidOperationException` instead; that is a server fault, not a scan fault.
+  Each reads its own config section and registers itself as a typed `HttpClient`, but
+  only when its key is set. `ScanMessages` holds the shared diner copy, so both
+  scanners read the same. `ReceiptJsonParser` and `ScanPrompt` hold the parsing and the
   prompt both share. `ReceiptImageDownscaler` shrinks the image before each attempt.
 - `src/Kkb.Api/` — the host. `Program.cs` wires the layers, maps the endpoint, enforces the
   upload contract, maps the health endpoint, and serves the built SPA. `ScanExceptionHandler`
@@ -51,10 +53,13 @@ consumes, so `types.ts` and `calc.ts` did not change. Field names are camelCase,
 the TypeScript types.
 
 Upstream scan failures are `502` problem responses. The `detail` is written for a
-diner: the provider's HTTP status, non-JSON text, a missing or empty items list (an
-image with no readable line items is not a receipt), or "returned nothing". When every
-configured scanner fails, the handler joins their messages. A missing key and other
-server faults stay `500`. The SPA reads `detail` and shows it on the upload screen.
+diner and never names the provider: a transient failure asks them to try again, an
+unreadable reply asks for a clearer photo, and an empty items list says the image does
+not look like a receipt. The provider fault — the HTTP status, an empty reply, the
+parse error — rides on `ScanFailedException.Detail` and goes to the log, not the
+response. When every configured scanner fails, the handler joins their diner messages,
+de-duplicated, and joins their details the same way. A missing key and other server
+faults stay `500`. The SPA reads `detail` and shows it on the upload screen.
 
 ## Health
 
@@ -68,8 +73,9 @@ One command, one handler, one port, several providers. The endpoint calls
 `ScanReceiptCommandHandler` through the `ICommandHandler` abstraction; the handler
 tries each registered `IReceiptScanner` in turn and returns the first receipt. A
 provider that cannot read the image throws `ScanFailedException`; the handler moves to
-the next one. If all fail, it throws their messages joined. DI registers Gemini first,
-then OpenRouter, so Gemini stays primary when both keys are set.
+the next one. If all fail, it throws one `ScanFailedException` whose message joins their
+diner messages, de-duplicated, and whose detail joins their provider faults. DI
+registers Gemini first, then OpenRouter, so Gemini stays primary when both keys are set.
 
 Each scanner does its provider call and hands the reply to `ReceiptJsonParser`, which
 normalizes provider shapes into what the SPA types declare: top-level `discount` and

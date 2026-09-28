@@ -21,7 +21,8 @@ public sealed class GeminiScanner(
         var apiKey = options.Value.ApiKey;
         if (string.IsNullOrWhiteSpace(apiKey))
         {
-            throw new InvalidOperationException("Set Gemini:ApiKey to scan receipts.");
+            throw new InvalidOperationException(
+                "The receipt scanner is not configured.");
         }
 
         var model = options.Value.Model;
@@ -62,7 +63,8 @@ public sealed class GeminiScanner(
         if (!response.IsSuccessStatusCode)
         {
             throw new ScanFailedException(
-                $"Gemini could not read this receipt ({(int)response.StatusCode}).");
+                ScanMessages.Unavailable,
+                detail: $"Gemini returned HTTP {(int)response.StatusCode}.");
         }
 
         var json = await response.Content.ReadFromJsonAsync<GeminiResponse>(
@@ -73,7 +75,8 @@ public sealed class GeminiScanner(
         if (string.IsNullOrWhiteSpace(text))
         {
             throw new ScanFailedException(
-                "Gemini returned nothing for this receipt.");
+                ScanMessages.Unavailable,
+                detail: "Gemini returned an empty response.");
         }
 
         return parser.ParseReceipt(text);

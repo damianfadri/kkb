@@ -34,7 +34,8 @@ public sealed class ScanReceiptCommandHandlerLoggerTests
         var inner = Substitute.For<ICommandHandler<ScanReceiptCommand, Receipt>>();
         inner
             .HandleAsync(Arg.Any<ScanReceiptCommand>(), Arg.Any<CancellationToken>())
-            .Returns(Task.FromException<Receipt>(new ScanFailedException("Gemini returned nothing.")));
+            .Returns(Task.FromException<Receipt>(
+                new ScanFailedException("We could not read this receipt.")));
         var logger = new FakeLogger<ScanReceiptCommandHandlerLogger>();
         var handler = new ScanReceiptCommandHandlerLogger(inner, logger);
         var command = new ScanReceiptCommand(
@@ -43,9 +44,33 @@ public sealed class ScanReceiptCommandHandlerLoggerTests
         var failure = await Assert.ThrowsAsync<ScanFailedException>(
             () => handler.HandleAsync(command, CancellationToken.None));
 
-        Assert.Equal("Gemini returned nothing.", failure.Message);
+        Assert.Equal("We could not read this receipt.", failure.Message);
         var entry = Assert.Single(logger.Entries);
         Assert.Equal(LogLevel.Warning, entry.Level);
+        Assert.Equal("Scan failed: We could not read this receipt.", entry.Message);
+    }
+
+    [Fact]
+    public async Task HandleAsync_LogsTechnicalDetailAsync()
+    {
+        var inner = Substitute.For<ICommandHandler<ScanReceiptCommand, Receipt>>();
+        inner
+            .HandleAsync(Arg.Any<ScanReceiptCommand>(), Arg.Any<CancellationToken>())
+            .Returns(Task.FromException<Receipt>(
+                new ScanFailedException(
+                    "We could not read this receipt.",
+                    detail: "Gemini returned HTTP 429.")));
+        var logger = new FakeLogger<ScanReceiptCommandHandlerLogger>();
+        var handler = new ScanReceiptCommandHandlerLogger(inner, logger);
+        var command = new ScanReceiptCommand(
+            new Image(new MemoryStream([1]), "image/png"));
+
+        await Assert.ThrowsAsync<ScanFailedException>(
+            () => handler.HandleAsync(command, CancellationToken.None));
+
+        var entry = Assert.Single(logger.Entries);
+        Assert.Equal(LogLevel.Warning, entry.Level);
+        Assert.Equal("Scan failed: Gemini returned HTTP 429.", entry.Message);
     }
 
     [Fact]

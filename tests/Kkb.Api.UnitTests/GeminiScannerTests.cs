@@ -117,7 +117,8 @@ public sealed class GeminiScannerTests
                 new Image(new MemoryStream([1]), "image/png"),
                 CancellationToken.None));
 
-        Assert.Contains("429", failure.Message);
+        Assert.Equal(ScanMessages.Unavailable, failure.Message);
+        Assert.Contains("429", failure.Detail!);
     }
 
     [Fact]
@@ -125,10 +126,13 @@ public sealed class GeminiScannerTests
     {
         var scanner = Scanner(JsonResponse(string.Empty));
 
-        await Assert.ThrowsAsync<ScanFailedException>(
+        var failure = await Assert.ThrowsAsync<ScanFailedException>(
             () => scanner.ScanAsync(
                 new Image(new MemoryStream([1]), "image/png"),
                 CancellationToken.None));
+
+        Assert.Equal(ScanMessages.Unavailable, failure.Message);
+        Assert.Contains("empty", failure.Detail!);
     }
 
     [Fact]
