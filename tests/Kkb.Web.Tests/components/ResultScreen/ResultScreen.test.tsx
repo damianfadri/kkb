@@ -316,6 +316,36 @@ describe('ResultScreen on mobile', () => {
     ).toBeNull()
   })
 
+  it('keeps a row breakdown open after the tap leaves the row', () => {
+    seedReceipt()
+    const view = render(
+      <ResultScreen onReset={vi.fn()} onDelete={vi.fn()} />,
+    )
+    const totals = view.container.querySelectorAll(
+      'tbody .col-total',
+    )
+    fireEvent.click(totals[0])
+    fireEvent.mouseLeave(totals[0])
+    expect(
+      screen.getByRole('dialog', { name: 'Details' }),
+    ).toHaveTextContent('Service charge')
+  })
+
+  it('keeps a bill breakdown open after the tap leaves it', () => {
+    seedReceipt()
+    const view = render(
+      <ResultScreen onReset={vi.fn()} onDelete={vi.fn()} />,
+    )
+    const totals = view.container.querySelectorAll(
+      'tfoot .col-total',
+    )
+    fireEvent.click(totals[0])
+    fireEvent.mouseLeave(totals[0])
+    expect(
+      screen.getByRole('dialog', { name: 'Details' }),
+    ).toHaveTextContent('485.00')
+  })
+
   it('reveals a cut-off title on tap', () => {
     seedReceipt()
     useReceiptStore.getState().setTitle('A very long title')
@@ -323,6 +353,20 @@ describe('ResultScreen on mobile', () => {
       <ResultScreen onReset={vi.fn()} onDelete={vi.fn()} />,
     )
     fireEvent.click(truncateTitle(view.container))
+    expect(
+      screen.getByRole('dialog', { name: 'Details' }),
+    ).toHaveTextContent('A very long title')
+  })
+
+  it('keeps a cut-off title open after the tap leaves it', () => {
+    seedReceipt()
+    useReceiptStore.getState().setTitle('A very long title')
+    const view = render(
+      <ResultScreen onReset={vi.fn()} onDelete={vi.fn()} />,
+    )
+    const title = truncateTitle(view.container)
+    fireEvent.click(title)
+    fireEvent.mouseLeave(title)
     expect(
       screen.getByRole('dialog', { name: 'Details' }),
     ).toHaveTextContent('A very long title')

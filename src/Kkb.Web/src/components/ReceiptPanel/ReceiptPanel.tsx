@@ -185,7 +185,7 @@ export default function ReceiptPanel({ showTip, moveTip, hideTip }: ReceiptPanel
                       className="col-owner"
                       onMouseEnter={(event) => showOwnersTip(event, owners)}
                       onMouseMove={mobile ? undefined : moveTip}
-                      onMouseLeave={hideTip}
+                      onMouseLeave={mobile ? undefined : hideTip}
                     >
                       <AvatarBundle owners={owners} onClick={(e) => togglePicker(item.id, e)} />
                     </td>
@@ -220,7 +220,7 @@ export default function ReceiptPanel({ showTip, moveTip, hideTip }: ReceiptPanel
                         if (!mobile) showItemTip(event, item)
                       }}
                       onMouseMove={mobile ? undefined : moveTip}
-                      onMouseLeave={hideTip}
+                      onMouseLeave={mobile ? undefined : hideTip}
                       onClick={(event) => {
                         if (mobile) showItemTip(event, item)
                       }}
@@ -251,7 +251,7 @@ export default function ReceiptPanel({ showTip, moveTip, hideTip }: ReceiptPanel
                     if (!mobile) showGrandTip(event)
                   }}
                   onMouseMove={mobile ? undefined : moveTip}
-                  onMouseLeave={hideTip}
+                  onMouseLeave={mobile ? undefined : hideTip}
                   onClick={(event) => {
                     if (mobile) showGrandTip(event)
                   }}
