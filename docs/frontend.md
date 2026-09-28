@@ -75,7 +75,8 @@ not cached for the next visit.
    discount recomputes that line's VAT and re-proportions the service charge shares. The
    header shows the
    receipt title, "Untitled Receipt" by default; click the edit icon to rename (capped at 200
-   characters). A button returns to upload. An options button (`...`) beside it opens a
+   characters). The browser tab title is the receipt title suffixed with ` - KKB`, and falls
+   back to the app's default once no receipt is loaded. A button returns to upload. An options button (`...`) beside it opens a
    context menu with Recalculate SC, Recalculate SC w/o Discount, and Delete receipt; choosing delete asks for confirmation, then
    deletes the saved receipt from `localStorage` and reveals the upload screen.
 
