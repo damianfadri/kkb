@@ -10,7 +10,8 @@
     <File Path=".editorconfig" />
   </Folder>
   <Folder Name="/tests/">
-    <Project Path="tests/Kkb.Api.Tests/Kkb.Api.Tests.csproj" />
+    <Project Path="tests/Kkb.Api.IntegrationTests/Kkb.Api.IntegrationTests.csproj" />
+    <Project Path="tests/Kkb.Api.UnitTests/Kkb.Api.UnitTests.csproj" />
     <Project Path="tests/Kkb.Web.Tests/Kkb.Web.Tests.csproj" />
   </Folder>
 </Solution>

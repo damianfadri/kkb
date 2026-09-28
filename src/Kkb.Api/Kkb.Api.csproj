@@ -15,6 +15,10 @@
     <ProjectReference Include="..\Kkb.Web\Kkb.Web.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <InternalsVisibleTo Include="Kkb.Api.IntegrationTests" />
+  </ItemGroup>
+
   <Target Name="PublishSpa" AfterTargets="Publish" Condition="Exists('$(SpaDistPath)')">
     <ItemGroup>
       <SpaFiles Include="$(SpaDistPath)/**" />

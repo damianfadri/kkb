@@ -40,7 +40,9 @@ The server enforces the upload contract before any Gemini call:
   (default 60) per client IP; `RateLimit:Global:PermitLimit` scans (default 20) per
   window overall. The next request is `429` with a diner-readable `detail`. Uses the
   built-in fixed-window limiter, chained per IP and globally; the SPA shows the message
-  like any other scan failure.
+  like any other scan failure. The rejection drains the request body before responding.
+  Kestrel resets the connection if it writes a response while an upload is still inbound,
+  which the browser reports as a network error instead of the `429`; draining avoids it.
 
 A healthy scan returns `200` and the `ScannedReceipt` JSON — the same shape the SPA already
 consumes, so `types.ts` and `calc.ts` did not change. Field names are camelCase, matching
@@ -105,6 +107,14 @@ resolve client-side. `dotnet publish` copies `dist` into the publish output's `w
 
 Listens on http://localhost:5174 (from `Urls` in appsettings and launchSettings).
 
-`Kkb.slnx` holds all five projects including the SPA. `dotnet build Kkb.slnx` builds the
+`Kkb.slnx` holds the source and test projects. `dotnet build Kkb.slnx` builds the
 API and runs `npm run build` for the SPA, so `dist` is always fresh for the API to serve.
 `Kkb.Api` references `Kkb.Web`, so publishing the API builds the SPA first.
+
+## Tests
+
+`tests/Kkb.Api.UnitTests` covers the layers with substitutes. `tests/Kkb.Api.IntegrationTests`
+boots `Program` through `WebApplicationFactory`, stubs the scanner, and drives the real
+pipeline; its tests carry the `Integration` category. PR checks run
+`dotnet test Kkb.slnx --filter "Category!=Integration"`, so the integration suite runs only
+when invoked directly.

@@ -2,7 +2,7 @@ using Kkb.Api.Endpoints;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Xunit;
 
-namespace Kkb.Api.Tests;
+namespace Kkb.Api.UnitTests;
 
 public sealed class HealthEndpointTests
 {
