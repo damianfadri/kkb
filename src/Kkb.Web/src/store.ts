@@ -65,6 +65,7 @@ interface ReceiptStore {
   removeUser: (id: string) => void
   ensureAssignment: (itemId: string, userId: string) => void
   toggleAssignment: (itemId: string, userId: string) => void
+  setAssignment: (itemId: string, userIds: string[]) => void
   editItem: (itemId: string, field: keyof ComputedItem, value: number) => void
   recalculateServiceCharge: (withDiscount: boolean) => void
   reset: () => void
@@ -210,6 +211,12 @@ export const useReceiptStore = create<ReceiptStore>()((set, get) => {
         ? current.filter((id) => id !== userId)
         : [...current, userId]
       set({ ownerOf: { ...ownerOf, [itemId]: next } })
+      persist()
+    },
+
+    setAssignment: (itemId, userIds) => {
+      const { ownerOf } = get()
+      set({ ownerOf: { ...ownerOf, [itemId]: [...new Set(userIds)] } })
       persist()
     },
 
