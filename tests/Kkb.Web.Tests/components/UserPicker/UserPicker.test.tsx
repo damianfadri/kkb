@@ -118,7 +118,7 @@ describe('UserPicker', () => {
     ).toBeInTheDocument()
   })
 
-  it('sorts the selected person first', () => {
+  it('keeps the order of addition when someone is selected', () => {
     render(
       <UserPicker
         {...pickerProps([user('1', 'Ana'), user('2', 'Bo')])}
@@ -126,8 +126,8 @@ describe('UserPicker', () => {
       />,
     )
     const buttons = listButtons()
-    expect(buttons[0]).toHaveTextContent('Bo')
-    expect(buttons[1]).toHaveTextContent('Ana')
+    expect(buttons[0]).toHaveTextContent('Ana')
+    expect(buttons[1]).toHaveTextContent('Bo')
   })
 
   it('limits the list to names matching the search', () => {

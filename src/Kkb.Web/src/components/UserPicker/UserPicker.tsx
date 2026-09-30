@@ -37,9 +37,7 @@ export default function UserPicker({
   const query = draft.trim().toLowerCase()
   const filteredUsers = query
     ? users.filter((user) => user.name.toLowerCase().includes(query))
-    : [...users].sort(
-        (a, b) => Number(isSelected(b.id)) - Number(isSelected(a.id)),
-      )
+    : users
 
   const filteredIds = filteredUsers.map((user) => user.id)
   const allSelected = filteredIds.every((id) => selectedIds.includes(id))
