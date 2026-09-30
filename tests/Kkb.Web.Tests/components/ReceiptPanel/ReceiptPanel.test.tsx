@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { fireEvent, render, screen, within } from '@testing-library/react'
+import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import ReceiptPanel from '@src/components/ReceiptPanel/ReceiptPanel'
 import { useReceiptStore } from '@src/store'
 import { processReceipt } from '@src/calc'
@@ -19,6 +19,41 @@ function panel() {
       hideTip={vi.fn()}
     />,
   )
+}
+
+function owner(name: string) {
+  const user = useReceiptStore.getState().addUser(name)
+  if (!user) throw new Error(`Expected a user for ${name}.`)
+  return user
+}
+
+function assign(itemId: string, ...names: string[]) {
+  for (const name of names) {
+    useReceiptStore.getState().ensureAssignment(itemId, owner(name).id)
+  }
+}
+
+function mockMergeableViewport() {
+  const listeners: Array<(event: MediaQueryListEvent) => void> = []
+  const list = (query: string, matches: boolean): MediaQueryList => ({
+    matches,
+    media: query,
+    onchange: null,
+    addListener: () => {},
+    removeListener: () => {},
+    addEventListener: (_type, handler) => {
+      if (query === '(max-width: 800px)') {
+        listeners.push(handler as (event: MediaQueryListEvent) => void)
+      }
+    },
+    removeEventListener: () => {},
+    dispatchEvent: () => false,
+  })
+  window.matchMedia = (query: string) => list(query, false)
+  return (matches: boolean) =>
+    listeners.forEach((handler) =>
+      handler({ matches } as MediaQueryListEvent),
+    )
 }
 
 describe('ReceiptPanel', () => {
@@ -244,8 +279,8 @@ describe('ReceiptPanel', () => {
     ).toEqual([])
   })
 
-  it('shows a row breakdown on hover when compact', () => {
-    mockViewport(false, true)
+  it('shows a row breakdown on tap on mobile', () => {
+    mockViewport(true)
     const showTip = vi.fn()
     seedReceipt()
     const view = render(
@@ -258,12 +293,12 @@ describe('ReceiptPanel', () => {
     const totals = view.container.querySelectorAll(
       'tbody .col-total',
     )
-    fireEvent.mouseEnter(totals[0])
+    fireEvent.click(totals[0])
     expect(showTip).toHaveBeenCalledOnce()
   })
 
   it('breaks a row total into its parts', () => {
-    mockViewport(false, true)
+    mockViewport(true)
     const showTip = vi.fn()
     seedReceipt()
     const view = render(
@@ -276,7 +311,7 @@ describe('ReceiptPanel', () => {
     const totals = view.container.querySelectorAll(
       'tbody .col-total',
     )
-    fireEvent.mouseEnter(totals[0])
+    fireEvent.click(totals[0])
     const content = showTip.mock.calls[0][1]
     const breakdown = within(render(<div>{content}</div>).container)
     expect(breakdown.getByText('Amount:')).toBeInTheDocument()
@@ -288,7 +323,7 @@ describe('ReceiptPanel', () => {
   })
 
   it('breaks the bill total into its parts', () => {
-    mockViewport(false, true)
+    mockViewport(true)
     const showTip = vi.fn()
     seedReceipt()
     const view = render(
@@ -301,7 +336,7 @@ describe('ReceiptPanel', () => {
     const totals = view.container.querySelectorAll(
       'tfoot .col-total',
     )
-    fireEvent.mouseEnter(totals[0])
+    fireEvent.click(totals[0])
     const content = showTip.mock.calls[0][1]
     const breakdown = within(render(<div>{content}</div>).container)
     expect(breakdown.getByText('450.00')).toBeInTheDocument()
@@ -461,5 +496,135 @@ describe('ReceiptPanel', () => {
       view.container.querySelector('tfoot')?.textContent ?? ''
     expect(foot).toContain('24.56')
     expect(foot).toContain('429.56')
+  })
+})
+
+describe('ReceiptPanel compact', () => {
+  beforeEach(() => {
+    resetApp()
+    mockViewport(true)
+  })
+
+  it('keeps the item and total columns without an owner header', () => {
+    seedReceipt()
+    const view = panel()
+    const header = Array.from(
+      view.container.querySelectorAll('thead th'),
+    ).map((cell) => cell.textContent ?? '')
+    expect(header[0]).toBe('Item')
+    expect(header).not.toContain('Owner')
+  })
+
+  it('merges the owner column into the item cell', () => {
+    const computed = seedReceipt()
+    assign(computed.items[0].id, 'Ana')
+    panel()
+    const cell = screen.getAllByRole('button', {
+      name: /^Owners for /,
+    })[0]
+    expect(cell).toHaveTextContent('Burger')
+    expect(cell).toHaveTextContent('Ana')
+  })
+
+  it('drops the avatar owner column', () => {
+    seedReceipt()
+    panel()
+    expect(
+      screen.queryAllByRole('button', { name: 'Unassigned' }),
+    ).toHaveLength(0)
+  })
+
+  it('prints the owner names under the item name', () => {
+    const computed = seedReceipt()
+    assign(computed.items[0].id, 'Ana')
+    panel()
+    expect(screen.getByText('Ana')).toBeInTheDocument()
+  })
+
+  it('joins two owners with and', () => {
+    const computed = seedReceipt()
+    assign(computed.items[0].id, 'Ana', 'Bo')
+    panel()
+    expect(screen.getByText('Ana and Bo')).toBeInTheDocument()
+  })
+
+  it('counts owners beyond the first two', () => {
+    const computed = seedReceipt()
+    assign(computed.items[0].id, 'Ana', 'Bo', 'Cid')
+    panel()
+    expect(
+      screen.getByText('Ana, Bo, and 1 others'),
+    ).toBeInTheDocument()
+  })
+
+  it('counts every owner beyond the first two', () => {
+    const computed = seedReceipt()
+    assign(computed.items[0].id, 'Ana', 'Bo', 'Cid', 'Dot', 'Eve')
+    panel()
+    expect(
+      screen.getByText('Ana, Bo, and 3 others'),
+    ).toBeInTheDocument()
+  })
+
+  it('shows a long owner name whole', () => {
+    const computed = seedReceipt()
+    assign(computed.items[0].id, 'Bartholomew')
+    panel()
+    expect(screen.getByText('Bartholomew')).toBeInTheDocument()
+  })
+
+  it('offers to assign an owner when nobody owns the item', () => {
+    seedReceipt()
+    panel()
+    expect(screen.getAllByText('+ Assign owner')).toHaveLength(3)
+  })
+
+  it('replaces the assign link with the owner once assigned', () => {
+    seedReceipt()
+    panel()
+    fireEvent.click(
+      screen.getAllByRole('button', { name: /^Owners for / })[0],
+    )
+    const box = screen.getByPlaceholderText(
+      'Search or add a name',
+    ) as HTMLInputElement
+    fireEvent.change(box, { target: { value: 'ana' } })
+    fireEvent.submit(box.closest('form') as HTMLFormElement)
+    expect(screen.getAllByText('+ Assign owner')).toHaveLength(2)
+    const cell = screen.getAllByRole('button', {
+      name: /^Owners for /,
+    })[0]
+    expect(cell).toHaveTextContent('Ana')
+  })
+
+  it('opens the picker from the item cell', () => {
+    seedReceipt()
+    panel()
+    fireEvent.click(
+      screen.getAllByRole('button', { name: /^Owners for / })[0],
+    )
+    expect(
+      screen.getByPlaceholderText('Search or add a name'),
+    ).toBeInTheDocument()
+  })
+})
+
+describe('ReceiptPanel merge on resize', () => {
+  beforeEach(() => {
+    resetApp()
+  })
+
+  it('collapses the owner column when the viewport reaches the merge width', () => {
+    seedReceipt()
+    const fire = mockMergeableViewport()
+    panel()
+    expect(
+      screen.getAllByRole('button', { name: 'Unassigned' }),
+    ).toHaveLength(3)
+    act(() => fire(true))
+    expect(
+      screen.queryAllByRole('button', { name: 'Unassigned' }),
+    ).toHaveLength(0)
+    expect(screen.getAllByText('+ Assign owner')).toHaveLength(3)
   })
 })

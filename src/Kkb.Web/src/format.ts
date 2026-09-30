@@ -1,3 +1,5 @@
+import type { User } from './types'
+
 const pesos = new Intl.NumberFormat('en-PH', {
   style: 'decimal',
   minimumFractionDigits: 2,
@@ -26,6 +28,14 @@ export function formatInitials(name: string): string {
       .map((word) => word[0].toUpperCase())
       .join('') || '?'
   )
+}
+
+export function formatOwners(owners: User[]): string {
+  if (owners.length === 0) return ''
+  const names = owners.map((owner) => owner.name)
+  if (names.length === 1) return names[0]
+  if (names.length === 2) return `${names[0]} and ${names[1]}`
+  return `${names[0]}, ${names[1]}, and ${names.length - 2} others`
 }
 
 export function formatTitleCase(text: string): string {
