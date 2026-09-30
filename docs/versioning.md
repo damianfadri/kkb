@@ -4,7 +4,7 @@ One version covers the API and the SPA. It is `major.minor.release`, for example
 comes from [Nerdbank.GitVersioning](https://github.com/dotnet/Nerdbank.GitVersioning) (NBGV),
 not from a number anyone edits by hand.
 
-`version.json` at the repo root holds `major.minor`, today `1.1`. NBGV fills `release` with
+`version.json` at the repo root holds `major.minor`, today `1.2`. NBGV fills `release` with
 the version height: the count of commits since `version.json` last changed. On `main` with
 squash merges, every push raises it by one. Editing `version.json` resets it.
 
