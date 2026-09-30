@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useRef, useState } from 'react'
 import type { MouseEvent, ReactNode } from 'react'
 import './ReceiptPanel.css'
 import type { ComputedItem, User } from '@src/types'
@@ -52,18 +52,8 @@ export default function ReceiptPanel({ showTip, moveTip, hideTip }: ReceiptPanel
   const editItem = useReceiptStore((s) => s.editItem)
   const [pickerItem, setPickerItem] = useState<string | null>(null)
   const [pickerPos, setPickerPos] = useState<{ top: number; left: number } | null>(null)
-  const [merged, setMerged] = useState(() =>
-    window.matchMedia('(max-width: 600px)').matches,
-  )
   const mobile = useIsMobile()
   const wrapperRef = useRef<HTMLDivElement>(null)
-
-  useEffect(() => {
-    const mql = window.matchMedia('(max-width: 600px)')
-    const handle = (event: MediaQueryListEvent) => setMerged(event.matches)
-    mql.addEventListener('change', handle)
-    return () => mql.removeEventListener('change', handle)
-  }, [])
 
   const userById = (id: string): User | null =>
     users.find((user) => user.id === id) ?? null
@@ -130,7 +120,7 @@ export default function ReceiptPanel({ showTip, moveTip, hideTip }: ReceiptPanel
     event: MouseEvent<HTMLElement>,
     owners: User[],
   ) => {
-    if (!merged && owners.length > 0) {
+    if (!mobile && owners.length > 0) {
       showTip(event, owners.map((o) => o.name).join(', '))
     }
   }
@@ -155,7 +145,7 @@ export default function ReceiptPanel({ showTip, moveTip, hideTip }: ReceiptPanel
       <div className="card-anchor" ref={wrapperRef}>
         <div className="card receipt-surface">
           <div className="table-scroll receipt-content" aria-hidden="true">
-            <SkeletonTable compact={merged} />
+            <SkeletonTable compact={mobile} />
           </div>
         </div>
       </div>
@@ -169,7 +159,7 @@ export default function ReceiptPanel({ showTip, moveTip, hideTip }: ReceiptPanel
           <table className="items">
             <thead>
               <tr>
-                {!merged && <th className="col-owner">Owner</th>}
+                {!mobile && <th className="col-owner">Owner</th>}
                 <th className="col-item">Item</th>
                 <th className="col-num col-amount">Amount</th>
                 {hasDiscount && <th className="col-num col-discount">Discount</th>}
@@ -182,7 +172,7 @@ export default function ReceiptPanel({ showTip, moveTip, hideTip }: ReceiptPanel
                 const owners = ownersForItem(item.id)
                 return (
                   <tr key={item.id} className="item-row">
-                    {!merged && (
+                    {!mobile && (
                       <td
                         className="col-owner"
                         onMouseEnter={(event) => showOwnersTip(event, owners)}
@@ -193,7 +183,7 @@ export default function ReceiptPanel({ showTip, moveTip, hideTip }: ReceiptPanel
                       </td>
                     )}
                     <td className="col-item">
-                      {merged ? (
+                      {mobile ? (
                         <button
                           type="button"
                           className="item-cell"
@@ -257,7 +247,7 @@ export default function ReceiptPanel({ showTip, moveTip, hideTip }: ReceiptPanel
             </tbody>
             <tfoot>
               <tr className="summary grand">
-                {!merged && <td className="col-owner" />}
+                {!mobile && <td className="col-owner" />}
                 <td className="col-item" />
                 <td className="col-num col-amount">{formatPesos(grossTotal)}</td>
                 {hasDiscount && (

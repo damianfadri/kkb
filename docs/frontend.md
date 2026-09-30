@@ -110,7 +110,7 @@ options context menu, the owner picker, and the tooltip breakdowns. The sheet sl
 from the screen bottom, closes on backdrop tap, handle drag, or Escape, and locks body
 scroll while open. Tooltips open on tap there instead of hover: tapping a row or bill
 total reveals its amount, discount, and service charge, and tapping a cut-off title shows
-the full title. At 600px and below the owner column merges into the item cell: the item
+the full title. At 800px and below the owner column merges into the item cell: the item
 name in bold, the owners beneath it as text — `Damian`, `Damian and Raisa`, or
 `Damian, Raisa, and 2 others`, with each name cut to 10 characters. Tapping the cell opens
 the picker sheet; an unowned item shows `+ Assign owner`. The picker carries Select all and
@@ -118,10 +118,9 @@ Select none, which assign or clear every name the search currently shows.
 
 The layout is scaled to 90% of a full-size design, value by value, at every viewport (the
 browser `zoom` property is unreliable on mobile, so the sizes are set explicitly). Below
-800px the table shows only owner, item, and total; at 600px and below the owner column
-folds into the item cell, leaving item and total. There the tooltip also covers a total
-figure: tapping a row total reveals that row's amount, discount, and service charge, and
-the bill total's shows the summary figures.
+800px the table shows only item and total, with the owner column folded into the item cell.
+There the tooltip also covers a total figure: tapping a row total reveals that row's amount,
+discount, and service charge, and the bill total's shows the summary figures.
 
 ## The Gemini call
 

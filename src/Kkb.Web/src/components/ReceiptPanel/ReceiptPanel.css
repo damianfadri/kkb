@@ -144,22 +144,6 @@
 }
 
 @media (max-width: 800px) {
-  .items .col-amount,
-  .items .col-discount,
-  .items .col-service {
-    display: none;
-  }
-
-  .table-scroll {
-    overflow: visible;
-  }
-
-  .items td.col-total {
-    cursor: help;
-  }
-}
-
-@media (max-width: 600px) {
   .col-item {
     min-width: 0;
   }
@@ -205,5 +189,19 @@
   .owner-assign {
     color: var(--accent);
     font-weight: 400;
+  }
+
+  .items .col-amount,
+  .items .col-discount,
+  .items .col-service {
+    display: none;
+  }
+
+  .table-scroll {
+    overflow: visible;
+  }
+
+  .items td.col-total {
+    cursor: help;
   }
 }

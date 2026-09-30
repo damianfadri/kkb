@@ -42,15 +42,14 @@ function mockMergeableViewport() {
     addListener: () => {},
     removeListener: () => {},
     addEventListener: (_type, handler) => {
-      if (query === '(max-width: 600px)') {
+      if (query === '(max-width: 800px)') {
         listeners.push(handler as (event: MediaQueryListEvent) => void)
       }
     },
     removeEventListener: () => {},
     dispatchEvent: () => false,
   })
-  window.matchMedia = (query: string) =>
-    list(query, query === '(max-width: 800px)')
+  window.matchMedia = (query: string) => list(query, false)
   return (matches: boolean) =>
     listeners.forEach((handler) =>
       handler({ matches } as MediaQueryListEvent),
@@ -503,7 +502,7 @@ describe('ReceiptPanel', () => {
 describe('ReceiptPanel compact', () => {
   beforeEach(() => {
     resetApp()
-    mockViewport(true, true)
+    mockViewport(true)
   })
 
   it('keeps the item and total columns without an owner header', () => {
@@ -614,37 +613,6 @@ describe('ReceiptPanel compact', () => {
     expect(
       screen.getByPlaceholderText('Search or add a name'),
     ).toBeInTheDocument()
-  })
-})
-
-describe('ReceiptPanel between 600px and 800px', () => {
-  beforeEach(() => {
-    resetApp()
-    mockViewport(true)
-  })
-
-  it('keeps the avatar owner column', () => {
-    seedReceipt()
-    panel()
-    expect(
-      screen.getAllByRole('button', { name: 'Unassigned' }),
-    ).toHaveLength(3)
-    expect(
-      screen.queryByRole('button', { name: /^Owners for / }),
-    ).toBeNull()
-  })
-
-  it('does not merge the item cell', () => {
-    const computed = seedReceipt()
-    assign(computed.items[0].id, 'Ana')
-    panel()
-    expect(
-      screen.getByRole('button', { name: 'Ana' }),
-    ).toBeInTheDocument()
-    expect(
-      screen.queryByRole('button', { name: /^Owners for / }),
-    ).toBeNull()
-    expect(screen.queryByText('+ Assign owner')).toBeNull()
   })
 })
 
