@@ -68,17 +68,7 @@ describe('formatOwners', () => {
     ).toBe('Ana, Bo, and 3 others')
   })
 
-  it('leaves names at the limit intact', () => {
-    expect(formatOwners([user('Bartholome')])).toBe('Bartholome')
-  })
-
-  it('truncates a name past the limit', () => {
-    expect(formatOwners([user('Bartholomew')])).toBe('Bartholome…')
-  })
-
-  it('truncates each name independently', () => {
-    expect(
-      formatOwners([user('Bartholomew'), user('Maximiliano')]),
-    ).toBe('Bartholome… and Maximilian…')
+  it('keeps a long name whole', () => {
+    expect(formatOwners([user('Bartholomew')])).toBe('Bartholomew')
   })
 })

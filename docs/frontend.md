@@ -112,7 +112,7 @@ scroll while open. Tooltips open on tap there instead of hover: tapping a row or
 total reveals its amount, discount, and service charge, and tapping a cut-off title shows
 the full title. At 800px and below the owner column merges into the item cell: the item
 name in bold, the owners beneath it as text — `Damian`, `Damian and Raisa`, or
-`Damian, Raisa, and 2 others`, with each name cut to 10 characters. Tapping the cell opens
+`Damian, Raisa, and 2 others`. Tapping the cell opens
 the picker sheet; an unowned item shows `+ Assign owner`. The picker carries Select all and
 Select none, which assign or clear every name the search currently shows.
 

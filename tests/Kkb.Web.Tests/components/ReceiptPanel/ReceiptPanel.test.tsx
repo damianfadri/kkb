@@ -566,18 +566,11 @@ describe('ReceiptPanel compact', () => {
     ).toBeInTheDocument()
   })
 
-  it('leaves an owner name at the length limit intact', () => {
-    const computed = seedReceipt()
-    assign(computed.items[0].id, 'Bartholome')
-    panel()
-    expect(screen.getByText('Bartholome')).toBeInTheDocument()
-  })
-
-  it('truncates a long owner name', () => {
+  it('shows a long owner name whole', () => {
     const computed = seedReceipt()
     assign(computed.items[0].id, 'Bartholomew')
     panel()
-    expect(screen.getByText('Bartholome…')).toBeInTheDocument()
+    expect(screen.getByText('Bartholomew')).toBeInTheDocument()
   })
 
   it('offers to assign an owner when nobody owns the item', () => {
