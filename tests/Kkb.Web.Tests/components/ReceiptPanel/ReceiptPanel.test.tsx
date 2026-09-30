@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { fireEvent, render, screen, within } from '@testing-library/react'
+import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import ReceiptPanel from '@src/components/ReceiptPanel/ReceiptPanel'
 import { useReceiptStore } from '@src/store'
 import { processReceipt } from '@src/calc'
@@ -19,6 +19,42 @@ function panel() {
       hideTip={vi.fn()}
     />,
   )
+}
+
+function owner(name: string) {
+  const user = useReceiptStore.getState().addUser(name)
+  if (!user) throw new Error(`Expected a user for ${name}.`)
+  return user
+}
+
+function assign(itemId: string, ...names: string[]) {
+  for (const name of names) {
+    useReceiptStore.getState().ensureAssignment(itemId, owner(name).id)
+  }
+}
+
+function mockMergeableViewport() {
+  const listeners: Array<(event: MediaQueryListEvent) => void> = []
+  const list = (query: string, matches: boolean): MediaQueryList => ({
+    matches,
+    media: query,
+    onchange: null,
+    addListener: () => {},
+    removeListener: () => {},
+    addEventListener: (_type, handler) => {
+      if (query === '(max-width: 600px)') {
+        listeners.push(handler as (event: MediaQueryListEvent) => void)
+      }
+    },
+    removeEventListener: () => {},
+    dispatchEvent: () => false,
+  })
+  window.matchMedia = (query: string) =>
+    list(query, query === '(max-width: 800px)')
+  return (matches: boolean) =>
+    listeners.forEach((handler) =>
+      handler({ matches } as MediaQueryListEvent),
+    )
 }
 
 describe('ReceiptPanel', () => {
@@ -470,46 +506,103 @@ describe('ReceiptPanel compact', () => {
     mockViewport(true, true)
   })
 
-  it('merges the owner column into the item column', () => {
+  it('keeps the item and total columns without an owner header', () => {
+    seedReceipt()
+    const view = panel()
+    const header = Array.from(
+      view.container.querySelectorAll('thead th'),
+    ).map((cell) => cell.textContent ?? '')
+    expect(header[0]).toBe('Item')
+    expect(header).not.toContain('Owner')
+  })
+
+  it('merges the owner column into the item cell', () => {
+    const computed = seedReceipt()
+    assign(computed.items[0].id, 'Ana')
+    panel()
+    const cell = screen.getAllByRole('button', {
+      name: /^Owners for /,
+    })[0]
+    expect(cell).toHaveTextContent('Burger')
+    expect(cell).toHaveTextContent('Ana')
+  })
+
+  it('drops the avatar owner column', () => {
     seedReceipt()
     panel()
-    expect(screen.queryByText('Owner')).not.toBeInTheDocument()
     expect(
       screen.queryAllByRole('button', { name: 'Unassigned' }),
     ).toHaveLength(0)
-    expect(screen.getByText('Burger')).toBeInTheDocument()
   })
 
   it('prints the owner names under the item name', () => {
     const computed = seedReceipt()
-    const state = useReceiptStore.getState()
-    const ana = state.addUser('Ana')
-    if (!ana) throw new Error('Expected a user.')
-    state.ensureAssignment(computed.items[0].id, ana.id)
+    assign(computed.items[0].id, 'Ana')
     panel()
     expect(screen.getByText('Ana')).toBeInTheDocument()
   })
 
+  it('joins two owners with and', () => {
+    const computed = seedReceipt()
+    assign(computed.items[0].id, 'Ana', 'Bo')
+    panel()
+    expect(screen.getByText('Ana and Bo')).toBeInTheDocument()
+  })
+
   it('counts owners beyond the first two', () => {
     const computed = seedReceipt()
-    const state = useReceiptStore.getState()
-    const ana = state.addUser('Ana')
-    const bo = state.addUser('Bo')
-    const cid = state.addUser('Cid')
-    if (!ana || !bo || !cid) throw new Error('Expected users.')
-    for (const id of [ana.id, bo.id, cid.id]) {
-      state.ensureAssignment(computed.items[0].id, id)
-    }
+    assign(computed.items[0].id, 'Ana', 'Bo', 'Cid')
     panel()
     expect(
       screen.getByText('Ana, Bo, and 1 others'),
     ).toBeInTheDocument()
   })
 
+  it('counts every owner beyond the first two', () => {
+    const computed = seedReceipt()
+    assign(computed.items[0].id, 'Ana', 'Bo', 'Cid', 'Dot', 'Eve')
+    panel()
+    expect(
+      screen.getByText('Ana, Bo, and 3 others'),
+    ).toBeInTheDocument()
+  })
+
+  it('leaves an owner name at the length limit intact', () => {
+    const computed = seedReceipt()
+    assign(computed.items[0].id, 'Bartholome')
+    panel()
+    expect(screen.getByText('Bartholome')).toBeInTheDocument()
+  })
+
+  it('truncates a long owner name', () => {
+    const computed = seedReceipt()
+    assign(computed.items[0].id, 'Bartholomew')
+    panel()
+    expect(screen.getByText('Bartholome…')).toBeInTheDocument()
+  })
+
   it('offers to assign an owner when nobody owns the item', () => {
     seedReceipt()
     panel()
     expect(screen.getAllByText('+ Assign owner')).toHaveLength(3)
+  })
+
+  it('replaces the assign link with the owner once assigned', () => {
+    seedReceipt()
+    panel()
+    fireEvent.click(
+      screen.getAllByRole('button', { name: /^Owners for / })[0],
+    )
+    const box = screen.getByPlaceholderText(
+      'Search or add a name',
+    ) as HTMLInputElement
+    fireEvent.change(box, { target: { value: 'ana' } })
+    fireEvent.submit(box.closest('form') as HTMLFormElement)
+    expect(screen.getAllByText('+ Assign owner')).toHaveLength(2)
+    const cell = screen.getAllByRole('button', {
+      name: /^Owners for /,
+    })[0]
+    expect(cell).toHaveTextContent('Ana')
   })
 
   it('opens the picker from the item cell', () => {
@@ -522,14 +615,55 @@ describe('ReceiptPanel compact', () => {
       screen.getByPlaceholderText('Search or add a name'),
     ).toBeInTheDocument()
   })
+})
 
-  it('truncates a long owner name', () => {
-    const computed = seedReceipt()
-    const state = useReceiptStore.getState()
-    const long = state.addUser('Bartholomew')
-    if (!long) throw new Error('Expected a user.')
-    state.ensureAssignment(computed.items[0].id, long.id)
+describe('ReceiptPanel between 600px and 800px', () => {
+  beforeEach(() => {
+    resetApp()
+    mockViewport(true)
+  })
+
+  it('keeps the avatar owner column', () => {
+    seedReceipt()
     panel()
-    expect(screen.getByText('Bartholome…')).toBeInTheDocument()
+    expect(
+      screen.getAllByRole('button', { name: 'Unassigned' }),
+    ).toHaveLength(3)
+    expect(
+      screen.queryByRole('button', { name: /^Owners for / }),
+    ).toBeNull()
+  })
+
+  it('does not merge the item cell', () => {
+    const computed = seedReceipt()
+    assign(computed.items[0].id, 'Ana')
+    panel()
+    expect(
+      screen.getByRole('button', { name: 'Ana' }),
+    ).toBeInTheDocument()
+    expect(
+      screen.queryByRole('button', { name: /^Owners for / }),
+    ).toBeNull()
+    expect(screen.queryByText('+ Assign owner')).toBeNull()
+  })
+})
+
+describe('ReceiptPanel merge on resize', () => {
+  beforeEach(() => {
+    resetApp()
+  })
+
+  it('collapses the owner column when the viewport reaches the merge width', () => {
+    seedReceipt()
+    const fire = mockMergeableViewport()
+    panel()
+    expect(
+      screen.getAllByRole('button', { name: 'Unassigned' }),
+    ).toHaveLength(3)
+    act(() => fire(true))
+    expect(
+      screen.queryAllByRole('button', { name: 'Unassigned' }),
+    ).toHaveLength(0)
+    expect(screen.getAllByText('+ Assign owner')).toHaveLength(3)
   })
 })
