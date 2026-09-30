@@ -244,8 +244,8 @@ describe('ReceiptPanel', () => {
     ).toEqual([])
   })
 
-  it('shows a row breakdown on hover when compact', () => {
-    mockViewport(false, true)
+  it('shows a row breakdown on tap on mobile', () => {
+    mockViewport(true)
     const showTip = vi.fn()
     seedReceipt()
     const view = render(
@@ -258,12 +258,12 @@ describe('ReceiptPanel', () => {
     const totals = view.container.querySelectorAll(
       'tbody .col-total',
     )
-    fireEvent.mouseEnter(totals[0])
+    fireEvent.click(totals[0])
     expect(showTip).toHaveBeenCalledOnce()
   })
 
   it('breaks a row total into its parts', () => {
-    mockViewport(false, true)
+    mockViewport(true)
     const showTip = vi.fn()
     seedReceipt()
     const view = render(
@@ -276,7 +276,7 @@ describe('ReceiptPanel', () => {
     const totals = view.container.querySelectorAll(
       'tbody .col-total',
     )
-    fireEvent.mouseEnter(totals[0])
+    fireEvent.click(totals[0])
     const content = showTip.mock.calls[0][1]
     const breakdown = within(render(<div>{content}</div>).container)
     expect(breakdown.getByText('Amount:')).toBeInTheDocument()
@@ -288,7 +288,7 @@ describe('ReceiptPanel', () => {
   })
 
   it('breaks the bill total into its parts', () => {
-    mockViewport(false, true)
+    mockViewport(true)
     const showTip = vi.fn()
     seedReceipt()
     const view = render(
@@ -301,7 +301,7 @@ describe('ReceiptPanel', () => {
     const totals = view.container.querySelectorAll(
       'tfoot .col-total',
     )
-    fireEvent.mouseEnter(totals[0])
+    fireEvent.click(totals[0])
     const content = showTip.mock.calls[0][1]
     const breakdown = within(render(<div>{content}</div>).container)
     expect(breakdown.getByText('450.00')).toBeInTheDocument()
@@ -461,5 +461,75 @@ describe('ReceiptPanel', () => {
       view.container.querySelector('tfoot')?.textContent ?? ''
     expect(foot).toContain('24.56')
     expect(foot).toContain('429.56')
+  })
+})
+
+describe('ReceiptPanel compact', () => {
+  beforeEach(() => {
+    resetApp()
+    mockViewport(true, true)
+  })
+
+  it('merges the owner column into the item column', () => {
+    seedReceipt()
+    panel()
+    expect(screen.queryByText('Owner')).not.toBeInTheDocument()
+    expect(
+      screen.queryAllByRole('button', { name: 'Unassigned' }),
+    ).toHaveLength(0)
+    expect(screen.getByText('Burger')).toBeInTheDocument()
+  })
+
+  it('prints the owner names under the item name', () => {
+    const computed = seedReceipt()
+    const state = useReceiptStore.getState()
+    const ana = state.addUser('Ana')
+    if (!ana) throw new Error('Expected a user.')
+    state.ensureAssignment(computed.items[0].id, ana.id)
+    panel()
+    expect(screen.getByText('Ana')).toBeInTheDocument()
+  })
+
+  it('counts owners beyond the first two', () => {
+    const computed = seedReceipt()
+    const state = useReceiptStore.getState()
+    const ana = state.addUser('Ana')
+    const bo = state.addUser('Bo')
+    const cid = state.addUser('Cid')
+    if (!ana || !bo || !cid) throw new Error('Expected users.')
+    for (const id of [ana.id, bo.id, cid.id]) {
+      state.ensureAssignment(computed.items[0].id, id)
+    }
+    panel()
+    expect(
+      screen.getByText('Ana, Bo, and 1 others'),
+    ).toBeInTheDocument()
+  })
+
+  it('offers to assign an owner when nobody owns the item', () => {
+    seedReceipt()
+    panel()
+    expect(screen.getAllByText('+ Assign owner')).toHaveLength(3)
+  })
+
+  it('opens the picker from the item cell', () => {
+    seedReceipt()
+    panel()
+    fireEvent.click(
+      screen.getAllByRole('button', { name: /^Owners for / })[0],
+    )
+    expect(
+      screen.getByPlaceholderText('Search or add a name'),
+    ).toBeInTheDocument()
+  })
+
+  it('truncates a long owner name', () => {
+    const computed = seedReceipt()
+    const state = useReceiptStore.getState()
+    const long = state.addUser('Bartholomew')
+    if (!long) throw new Error('Expected a user.')
+    state.ensureAssignment(computed.items[0].id, long.id)
+    panel()
+    expect(screen.getByText('Bartholome…')).toBeInTheDocument()
   })
 })

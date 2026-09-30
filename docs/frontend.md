@@ -100,9 +100,9 @@ it. The receipt id — the SHA-256 of the image — is known before the Gemini c
 browser navigates to `/receipt/<id>` immediately and renders the skeleton there. A failed
 scan transitions back to upload and shows the server's message.
 
-Tooltips are one small overlay that follows the cursor. Hovering the owner column names its
-people, the title shows the full title when it is cut off or the edit hint over the edit
-icon, and the options button labels itself. Since the
+Tooltips are one small overlay that follows the cursor. Above 800px, hovering the owner
+column names its people; the title shows the full title when it is cut off or the edit hint
+over the edit icon, and the options button labels itself. Since the
 tooltip needs content, it works everywhere.
 
 Below 800px every popup except the delete confirmation becomes a bottom sheet: the
@@ -110,15 +110,18 @@ options context menu, the owner picker, and the tooltip breakdowns. The sheet sl
 from the screen bottom, closes on backdrop tap, handle drag, or Escape, and locks body
 scroll while open. Tooltips open on tap there instead of hover: tapping a row or bill
 total reveals its amount, discount, and service charge, and tapping a cut-off title shows
-the full title. The owner column keeps hover-only names on desktop; on mobile the picker
-sheet already lists the people. The picker carries Select all and Select none, which assign
-or clear every name the search currently shows.
+the full title. At 600px and below the owner column merges into the item cell: the item
+name in bold, the owners beneath it as text — `Damian`, `Damian and Raisa`, or
+`Damian, Raisa, and 2 others`, with each name cut to 10 characters. Tapping the cell opens
+the picker sheet; an unowned item shows `+ Assign owner`. The picker carries Select all and
+Select none, which assign or clear every name the search currently shows.
 
 The layout is scaled to 90% of a full-size design, value by value, at every viewport (the
 browser `zoom` property is unreliable on mobile, so the sizes are set explicitly). Below
-1280px the table additionally shows only owner, item, and total. There the tooltip also
-covers a total figure: hovering a row total reveals that row's amount, discount, and
-service charge, and the bill total's shows the summary figures.
+800px the table shows only owner, item, and total; at 600px and below the owner column
+folds into the item cell, leaving item and total. There the tooltip also covers a total
+figure: tapping a row total reveals that row's amount, discount, and service charge, and
+the bill total's shows the summary figures.
 
 ## The Gemini call
 

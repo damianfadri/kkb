@@ -12,5 +12,6 @@ export const APP_TITLE = 'KKB — Receipt reader'
 export const TAB_TITLE_SUFFIX = ' - KKB'
 export const DEFAULT_RECEIPT_TITLE = 'Untitled Receipt'
 export const TITLE_MAX_LENGTH = 200
+export const OWNER_NAME_MAX_LENGTH = 10
 
 export const COLOR_SEED = 4.23

@@ -3,7 +3,7 @@ import type { MouseEvent, ReactNode } from 'react'
 import './ReceiptPanel.css'
 import type { ComputedItem, User } from '@src/types'
 import { totalDiscount } from '@src/calc'
-import { formatPesos, formatServiceChargeHeader } from '@src/format'
+import { formatOwners, formatPesos, formatServiceChargeHeader } from '@src/format'
 import { useReceiptStore } from '@src/store'
 import AvatarBundle from '@src/components/AvatarBundle/AvatarBundle'
 import { useIsMobile } from '@src/hooks/useIsMobile'
@@ -52,15 +52,15 @@ export default function ReceiptPanel({ showTip, moveTip, hideTip }: ReceiptPanel
   const editItem = useReceiptStore((s) => s.editItem)
   const [pickerItem, setPickerItem] = useState<string | null>(null)
   const [pickerPos, setPickerPos] = useState<{ top: number; left: number } | null>(null)
-  const [isCompact, setIsCompact] = useState(() =>
-    window.matchMedia('(max-width: 1280px)').matches,
+  const [merged, setMerged] = useState(() =>
+    window.matchMedia('(max-width: 600px)').matches,
   )
   const mobile = useIsMobile()
   const wrapperRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
-    const mql = window.matchMedia('(max-width: 1280px)')
-    const handle = (event: MediaQueryListEvent) => setIsCompact(event.matches)
+    const mql = window.matchMedia('(max-width: 600px)')
+    const handle = (event: MediaQueryListEvent) => setMerged(event.matches)
     mql.addEventListener('change', handle)
     return () => mql.removeEventListener('change', handle)
   }, [])
@@ -130,7 +130,7 @@ export default function ReceiptPanel({ showTip, moveTip, hideTip }: ReceiptPanel
     event: MouseEvent<HTMLElement>,
     owners: User[],
   ) => {
-    if (!mobile && owners.length > 0) {
+    if (!merged && owners.length > 0) {
       showTip(event, owners.map((o) => o.name).join(', '))
     }
   }
@@ -139,13 +139,13 @@ export default function ReceiptPanel({ showTip, moveTip, hideTip }: ReceiptPanel
     event: MouseEvent<HTMLElement>,
     item: ComputedItem,
   ) => {
-    if (mobile || isCompact) {
+    if (mobile) {
       showTip(event, tooltipRows(totalTip(item)))
     }
   }
 
   const showGrandTip = (event: MouseEvent<HTMLElement>) => {
-    if (mobile || isCompact) {
+    if (mobile) {
       showTip(event, tooltipRows(grandTip()))
     }
   }
@@ -155,7 +155,7 @@ export default function ReceiptPanel({ showTip, moveTip, hideTip }: ReceiptPanel
       <div className="card-anchor" ref={wrapperRef}>
         <div className="card receipt-surface">
           <div className="table-scroll receipt-content" aria-hidden="true">
-            <SkeletonTable />
+            <SkeletonTable compact={merged} />
           </div>
         </div>
       </div>
@@ -169,7 +169,7 @@ export default function ReceiptPanel({ showTip, moveTip, hideTip }: ReceiptPanel
           <table className="items">
             <thead>
               <tr>
-                <th className="col-owner">Owner</th>
+                {!merged && <th className="col-owner">Owner</th>}
                 <th className="col-item">Item</th>
                 <th className="col-num col-amount">Amount</th>
                 {hasDiscount && <th className="col-num col-discount">Discount</th>}
@@ -182,16 +182,34 @@ export default function ReceiptPanel({ showTip, moveTip, hideTip }: ReceiptPanel
                 const owners = ownersForItem(item.id)
                 return (
                   <tr key={item.id} className="item-row">
-                    <td
-                      className="col-owner"
-                      onMouseEnter={(event) => showOwnersTip(event, owners)}
-                      onMouseMove={mobile ? undefined : moveTip}
-                      onMouseLeave={mobile ? undefined : hideTip}
-                    >
-                      <AvatarBundle owners={owners} onClick={(e) => togglePicker(item.id, e)} />
-                    </td>
+                    {!merged && (
+                      <td
+                        className="col-owner"
+                        onMouseEnter={(event) => showOwnersTip(event, owners)}
+                        onMouseMove={mobile ? undefined : moveTip}
+                        onMouseLeave={mobile ? undefined : hideTip}
+                      >
+                        <AvatarBundle owners={owners} onClick={(e) => togglePicker(item.id, e)} />
+                      </td>
+                    )}
                     <td className="col-item">
-                      <span className="item-name">{item.name}</span>
+                      {merged ? (
+                        <button
+                          type="button"
+                          className="item-cell"
+                          onClick={(event) => togglePicker(item.id, event)}
+                          aria-label={`Owners for ${item.name}`}
+                        >
+                          <span className="item-name">{item.name}</span>
+                          {owners.length > 0 ? (
+                            <span className="item-owners">{formatOwners(owners)}</span>
+                          ) : (
+                            <span className="owner-assign">+ Assign owner</span>
+                          )}
+                        </button>
+                      ) : (
+                        <span className="item-name">{item.name}</span>
+                      )}
                     </td>
                     <td className="col-num col-amount">
                       <EditableCell
@@ -239,7 +257,7 @@ export default function ReceiptPanel({ showTip, moveTip, hideTip }: ReceiptPanel
             </tbody>
             <tfoot>
               <tr className="summary grand">
-                <td className="col-owner" />
+                {!merged && <td className="col-owner" />}
                 <td className="col-item" />
                 <td className="col-num col-amount">{formatPesos(grossTotal)}</td>
                 {hasDiscount && (
@@ -280,12 +298,12 @@ export default function ReceiptPanel({ showTip, moveTip, hideTip }: ReceiptPanel
   )
 }
 
-function SkeletonTable() {
+function SkeletonTable({ compact }: { compact: boolean }) {
   return (
     <table className="items">
       <thead>
         <tr>
-          <th className="col-owner">Owner</th>
+          {!compact && <th className="col-owner">Owner</th>}
           <th className="col-item">Item</th>
           <th className="col-num col-amount">Amount</th>
           <th className="col-num col-discount">Discount</th>
@@ -300,16 +318,25 @@ function SkeletonTable() {
       <tbody>
         {SKELETON_NAME_WIDTHS.map((nameWidth, index) => (
           <tr key={index} className="item-row">
-            <td className="col-owner">
-              <Skeleton
-                shape="circle"
-                width={28}
-                height={28}
-                className="skeleton-owner"
-              />
-            </td>
-            <td className="col-item">
+            {!compact && (
+              <td className="col-owner">
+                <Skeleton
+                  shape="circle"
+                  width={28}
+                  height={28}
+                  className="skeleton-owner"
+                />
+              </td>
+            )}
+            <td className="col-item skeleton-item">
               <Skeleton width={nameWidth} height={13} />
+              {compact && (
+                <Skeleton
+                  className="skeleton-owner-line"
+                  width="42%"
+                  height={11}
+                />
+              )}
             </td>
             <td className="col-num col-amount">
               <Skeleton className="skeleton-num" width={64} height={13} />
@@ -328,7 +355,7 @@ function SkeletonTable() {
       </tbody>
       <tfoot>
         <tr className="summary grand">
-          <td className="col-owner" />
+          {!compact && <td className="col-owner" />}
           <td className="col-item" />
           <td className="col-num col-amount">
             <Skeleton className="skeleton-num" width={64} height={14} />
