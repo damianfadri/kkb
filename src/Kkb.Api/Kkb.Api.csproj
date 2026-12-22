@@ -12,7 +12,9 @@
   <ItemGroup>
     <ProjectReference Include="..\Kkb.Application\Kkb.Application.csproj" />
     <ProjectReference Include="..\Kkb.Infrastructure\Kkb.Infrastructure.csproj" />
-    <ProjectReference Include="..\Kkb.Web\Kkb.Web.csproj" />
+    <ProjectReference Include="..\Kkb.Web\Kkb.Web.csproj"
+                      ReferenceOutputAssembly="false"
+                      Private="false" />
   </ItemGroup>
 
   <ItemGroup>
